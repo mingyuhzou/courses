@@ -40,7 +40,7 @@ def styles_xml():
     defaults = node(styles, "docDefaults")
     rprops = node(node(defaults, "rPrDefault"), "rPr")
     node(rprops, "rFonts", ascii="Times New Roman", hAnsi="Times New Roman",
-         eastAsia="Times New Roman", cs="Times New Roman")
+         eastAsia="宋体", cs="Times New Roman")
     node(rprops, "sz", val=24)
     node(rprops, "lang", val="en-US")
     for name in ("Normal", "Title", "Heading1", "Heading2", "Metadata", "Reference"):
@@ -139,7 +139,15 @@ def render(source):
             "".join(p.itertext())
             for p in ET.fromstring(package.read("word/document.xml")).findall(f".//{{{W}}}p")
         ]
-    assert not re.search(r"[\u4e00-\u9fff]", "\n".join(paragraphs))
+    # The student's name is Chinese; all other report content stays English.
+    assert not re.search(
+        r"[\u4e00-\u9fff]",
+        "\n".join(p for p in paragraphs if p != "Name: 周明宇"),
+    )
+    assert paragraphs[0] == f"Report No. {source.name[:2]}"
+    assert "Name: 周明宇" in paragraphs
+    assert "Student ID: 265149" in paragraphs
+    assert "Major: Computer Technology" in paragraphs
     main = text.split("### Report Content", 1)[1].split("## B.", 1)[0]
     reflection = text.split("### 1. Report Gain", 1)[1].split("## References", 1)[0]
     reflection = re.sub(r"^### .*$", "", reflection, flags=re.M)
@@ -152,5 +160,18 @@ def render(source):
 
 
 if __name__ == "__main__":
+    # Preserve existing artifacts while updating chronological report numbers.
+    # Explicit old/new names prevent touching templates or unrelated files.
+    legacy_names = {
+        "01_2026-11-16_GNSS英文讲座报告.docx": "02_2026-11-16_GNSS英文讲座报告.docx",
+        "02_2026-11-17_汽车电子英文讲座报告.docx": "03_2026-11-17_汽车电子英文讲座报告.docx",
+        "03_2026-11-18_工业软件与AI英文讲座报告.docx": "04_2026-11-18_工业软件与AI英文讲座报告.docx",
+    }
+    for old_name, new_name in legacy_names.items():
+        old, new = OUTPUT / old_name, OUTPUT / new_name
+        if old.exists():
+            if new.exists():
+                raise FileExistsError(f"Both legacy and new report exist: {old}, {new}")
+            old.rename(new)
     for draft in sorted(ROOT.glob("*.md")):
         render(draft)
