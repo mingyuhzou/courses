@@ -1,0 +1,426 @@
+\documentclass[8pt,landscape,a3paper]{extarticle}
+\usepackage[margin=6mm,top=8mm,bottom=6mm]{geometry}
+\usepackage{multicol}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{fontspec}
+\usepackage{xeCJK}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+\usepackage{tcolorbox}
+\usepackage{titlesec}
+\usepackage{listings}
+
+\setCJKmainfont{Songti SC}
+\setCJKsansfont{STHeiti}
+\setmainfont{Times New Roman}
+\setsansfont{Helvetica}
+\setmonofont{Menlo}
+
+\definecolor{seublue}{RGB}{0,51,102}
+\definecolor{seugold}{RGB}{180,140,0}
+\definecolor{lightblue}{RGB}{240,245,250}
+\definecolor{codegray}{RGB}{248,248,248}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\sffamily\bfseries 算法设计与分析 — 分治算法 Cheat Sheet}
+\fancyhead[R]{\small\sffamily 东南大学计算机学院}
+\fancyfoot[C]{\small\sffamily 第 \thepage\ 页}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0pt}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0pt}
+\setlength{\columnsep}{4mm}
+\setlength{\columnseprule}{0.2pt}
+\setlength{\abovedisplayskip}{2pt}
+\setlength{\belowdisplayskip}{2pt}
+\setlength{\abovedisplayshortskip}{1pt}
+\setlength{\belowdisplayshortskip}{1pt}
+\setlist{nosep,leftmargin=*,topsep=0pt,partopsep=0pt,parsep=0pt,itemsep=0.5pt}
+
+\titleformat{\section}{\sffamily\bfseries\large\color{seublue}}{}{0pt}{}[\vspace{-2pt}\rule{\linewidth}{0.6pt}]
+\titlespacing*{\section}{0pt}{4pt}{2pt}
+\titleformat{\subsection}{\sffamily\bfseries\normalsize\color{seublue}}{}{0pt}{}
+\titlespacing*{\subsection}{0pt}{3pt}{1pt}
+\titleformat{\subsubsection}{\sffamily\bfseries\small\color{seublue}}{}{0pt}{}
+\titlespacing*{\subsubsection}{0pt}{2pt}{1pt}
+
+\newcommand{\key}[1]{\textbf{\color{seublue}#1}}
+\newcommand{\complexity}[1]{\textcolor{seugold}{\textbf{#1}}}
+\newcommand{\recurrence}[1]{\boxed{#1}}
+
+\lstdefinestyle{pseudo}{
+  basicstyle=\ttfamily\scriptsize,
+  backgroundcolor=\color{codegray},
+  frame=single,framerule=0.3pt,rulecolor=\color{seublue},
+  xleftmargin=2pt,xrightmargin=2pt,
+  aboveskip=2pt,belowskip=2pt,
+  breaklines=true,columns=fullflexible,
+  morekeywords={if,then,else,return,for,to,do,while,repeat,until,and,or,not}
+}
+
+\begin{document}
+\small
+\begin{multicols*}{4}
+
+\section{一、分治算法原理}
+\key{设计三步}：
+\begin{enumerate}
+\item \key{Divide}：整个问题划分为多个子问题；
+\item \key{Conquer}：递归求解各子问题；
+\item \key{Combine}：合并子问题的解，形成原问题的解。
+\end{enumerate}
+
+\key{递归方程}：
+$$T(n)=aT(n/b)+D(n)+C(n)$$
+其中 $D(n)$ 为划分代价，$C(n)$ 为合并代价，$a$ 个子问题规模各为 $n/b$。当 $n<c$ 时 $T(n)=\Theta(1)$。
+
+\key{主定理}（Master Theorem）：设 $T(n)=aT(n/b)+f(n)$，$a\ge1,b>1$，比较 $f(n)$ 与 $n^{\log_b a}$：
+\begin{enumerate}
+\item $f(n)=O(n^{\log_b a-\varepsilon})$（$\varepsilon>0$）$\Rightarrow$ $\recurrence{T(n)=\Theta(n^{\log_b a})}$
+\item $f(n)=\Theta(n^{\log_b a})$ $\Rightarrow$ $\recurrence{T(n)=\Theta(n^{\log_b a}\log n)}$
+\item $f(n)=\Omega(n^{\log_b a+\varepsilon})$ 且 $af(n/b)\le cf(n)$（$c<1$，充分大 $n$）$\Rightarrow$ $\recurrence{T(n)=\Theta(f(n))}$
+\end{enumerate}
+
+\key{直观理解}：比较「叶子总代价 $n^{\log_b a}$」与「根代价 $f(n)$」谁占主导；相等则各层代价相同，多乘 $\log n$。
+
+\key{平衡原则}：尽量将问题划分为规模相等或相近的子问题。
+\begin{itemize}
+\item 不平衡（$1$ 与 $n-1$）：$T(n)=T(n-1)+(n-1)$，$T(1)=0$
+$$T(n)=(n-1)+(n-2)+\cdots+1=\frac{n(n-1)}{2}=\Theta(n^2)$$
+（如冒泡排序：找最小元再对剩余 $n-1$ 元排序）
+\item 平衡（$\lfloor n/2\rfloor$ 与 $\lceil n/2\rceil$）：
+$$T(n)=T(\lfloor n/2\rfloor)+T(\lceil n/2\rceil)+O(n)\approx2T(n/2)+O(n)=\Theta(n\log n)$$
+（如归并排序）
+\end{itemize}
+
+\section{二、大整数乘法}
+\key{问题}：$n$ 位二进制整数 $X,Y$ 相乘。通常算法 $\Theta(n^2)$，分治可降至 $\Theta(n^{1.59})$。
+
+\key{拆分}：各拆为高低 $n/2$ 位：
+$$X=A\cdot 2^{n/2}+B,\qquad Y=C\cdot 2^{n/2}+D$$
+（乘以 $2^n$ 表示左移 $n$ 位。）
+
+\key{直接分治}（4 次乘法 $AC,AD,BC,BD$）：
+$$XY=AC\cdot 2^n+(AD+BC)\cdot 2^{n/2}+BD$$
+$$T(n)=4T(n/2)+\Theta(n)$$
+主定理：$a=4,b=2,f(n)=\Theta(n)$，$n^{\log_2 4}=n^2$，$f(n)=n^{\log_2 4-\varepsilon}$（$\varepsilon=1$），属情况 1：
+$$T(n)=\Theta(n^{\log_2 4})=\Theta(n^2)$$
+复杂性没有改善。
+
+\key{Karatsuba 改进}（3 次乘法）：利用恒等式
+$$AD+BC=(A+B)(C+D)-AC-BD$$
+$$XY=AC\cdot 2^n+\big[(A+B)(C+D)-AC-BD\big]\cdot 2^{n/2}+BD$$
+只需 3 个规模减半的递归子问题：$AC$、$BD$、$(A+B)(C+D)$。
+$$T(n)=3T(n/2)+\Theta(n)$$
+主定理：$a=3,b=2$，$n^{\log_2 3}\approx n^{1.59}$，$f(n)=n^{\log_2 3-\varepsilon}$（$\varepsilon\approx0.59$），属情况 1：
+$$\recurrence{T(n)=\Theta(n^{\log_2 3})\approx\Theta(n^{1.59})}$$
+
+\section{三、矩阵乘法（Strassen）}
+\key{问题}：两个 $n\times n$ 矩阵 $A,B$ 相乘。通常算法 $\Theta(n^3)$，分治可降至 $\Theta(n^{2.81})$。
+
+\key{分块}：各分为 4 个 $n/2\times n/2$ 子矩阵：
+$$A=\begin{bmatrix}A_{11}&A_{12}\\A_{21}&A_{22}\end{bmatrix},\quad B=\begin{bmatrix}B_{11}&B_{12}\\B_{21}&B_{22}\end{bmatrix}$$
+
+\key{直接分治}（8 次乘法）：
+\begin{align*}
+C_{11}&=A_{11}B_{11}+A_{12}B_{21} & C_{12}&=A_{11}B_{12}+A_{12}B_{22}\\
+C_{21}&=A_{21}B_{11}+A_{22}B_{21} & C_{22}&=A_{21}B_{12}+A_{22}B_{22}
+\end{align*}
+$$T(n)=8T(n/2)+\Theta(n^2)$$
+主定理：$a=8,b=2$，$n^{\log_2 8}=n^3$，$f(n)=\Theta(n^2)=n^{\log_2 8-\varepsilon}$（$\varepsilon=1$）：
+$$T(n)=\Theta(n^3)$$
+复杂性没有改善。
+
+\key{Strassen 改进}（8 次乘法 $\to$ 7 次）：构造 7 个中间矩阵：
+\begin{align*}
+M_1&=A_{11}(B_{12}-B_{22})\\
+M_2&=(A_{11}+A_{12})B_{22}\\
+M_3&=(A_{21}+A_{22})B_{11}\\
+M_4&=A_{22}(B_{21}-B_{11})\\
+M_5&=(A_{11}+A_{22})(B_{11}+B_{22})\\
+M_6&=(A_{12}-A_{22})(B_{21}+B_{22})\\
+M_7&=(A_{11}-A_{21})(B_{11}+B_{12})
+\end{align*}
+组合得：
+\begin{align*}
+C_{11}&=M_5+M_4-M_2+M_6 & C_{12}&=M_1+M_2\\
+C_{21}&=M_3+M_4 & C_{22}&=M_5+M_1-M_3-M_7
+\end{align*}
+$$T(n)=7T(n/2)+\Theta(n^2)$$
+主定理：$a=7,b=2$，$n^{\log_2 7}\approx n^{2.81}$，$f(n)=\Theta(n^2)=n^{\log_2 7-\varepsilon}$（$\varepsilon\approx0.81$）：
+$$\recurrence{T(n)=\Theta(n^{\log_2 7})\approx\Theta(n^{2.81})}$$
+更优算法可达 $\Theta(n^{2.376})$，是否可继续降低尚无定论。
+
+\section{四、折半搜索（二分查找）}
+\key{前提}：有序顺序表。
+
+\key{过程}：设 $low=0,high=n-1$，每次取 $mid=\lfloor(low+high)/2\rfloor$，$x$ 与 $a[mid]$ 比较：
+\begin{itemize}
+\item $x=a[mid]$：搜索成功，返回下标；
+\item $x<a[mid]$：$high=mid-1$，继续前半部分；
+\item $x>a[mid]$：$low=mid+1$，继续后半部分；
+\item $low>high$：搜索失败。
+\end{itemize}
+
+\key{示例}：在 $[10,20,30,40,50,60]$ 中搜索 40：
+$$mid=2(30)\to40>30;\quad mid=4(50)\to40<50;\quad mid=3(40)\to\text{成功}$$
+搜索 25：$mid=2(30)\to25<30$；$mid=0(10)\to25>10$；$mid=1(20)\to25>20$；$low>high$ 失败。
+
+\key{判定树}：折半搜索构造一棵判定树。设满二叉树 $n=2^h-1$，则 $2^h=n+1$，$h=\log_2(n+1)$。平均搜索长度可用错位相减法求。
+
+$$\recurrence{T(n)=T(n/2)+O(1)=O(\log n)}$$
+
+\section{五、排序算法}
+\subsection{归并排序}
+\key{思想}：分成两半分别排序，再归并两个有序序列。
+$$T(n)=2T(n/2)+\Theta(n)=\Theta(n\log n)$$
+
+\subsection{快速排序}
+\key{Partition}：任取基准 $x$（如首元素），小于 $x$ 的放左边，大于等于 $x$ 的放右边，对左右两部分递归直至只剩一个元素。
+
+\key{Partition 实现}：基准坐标 $p=low$，$x=a[low]$；从 $i=low+1$ 开始，比 $x$ 小的元素与 $p$ 下一位置交换并 $p{+}{+}$；循环至 $i>high$，最后 $a[low]$ 与 $a[p]$ 交换。
+
+\key{平均}：$T(n)=2T(n/2)+\Theta(n)=\Theta(n\log n)$。
+
+\key{比较排序下界}：基于比较的排序，比较搜索树中 $2^h\ge n!$，从而 $h\ge n\log n$，最好的算法不会好于 $\Omega(n\log n)$。
+
+\subsection{堆排序}
+\key{步骤}：
+\begin{enumerate}
+\item 建立最大堆；
+\item 循环：堆顶（最大元素）与堆中最后一个元素交换 $\to$ 剔除最大元素后向下调整为最大堆，直至所有元素出堆。
+\end{enumerate}
+
+\key{建堆}：从最后一个元素的父节点开始向前逐节点向下调整。设堆有 $n$ 个元素，完全二叉树 $h$ 层（$2^{h-1}\le n<2^h$），第 $i$ 层向下调整距离最大为 $h-i$，节点数 $2^{i-1}$，总移动次数：
+$$2\sum_{i=1}^{h-1}2^{i-1}(h-i)=O(n)$$
+
+\key{排序}：执行 $n-1$ 次向下调整，每次调整距离 $\lceil\log_2(n+1)\rceil$，总调整时间 \complexity{$O(n\log n)$}。
+
+\section{六、第 $k$ 小元素（Select）}
+\key{问题}：在 $n$ 个元素的数组 $S$ 中找第 $k$ 小元素。
+
+\key{堆排序法}：每获得一个元素最坏 $\Theta(\log n)$ 次比较，共 $\Theta(k\log n)$；当 $k$ 接近 $n/2$ 时需 $\Theta(n\log n)$。
+
+\key{分治 Select$(S,k)$}（目标 \complexity{$O(n)$}）：
+\begin{enumerate}
+\item 若 $|S|<50$，用堆排序直接找出第 $k$ 小；
+\item 将 $n$ 个元素分为 $n/5$ 组，每组 5 个排序（$\Theta(n)$），取每组中位数构成数组 $M$（最后一组不足 5 个时：1 个取之，2 个取较小，3 个取中间，4 个取第 2 小）；
+\item 递归求 $m=\text{Select}(M,|M|/2)$，代价 $T(n/5)$；
+\item 扫描 $S$ 按 $m$ 划分：$s_i<m$ 入 $S_1$，$s_i=m$ 入 $S_2$，$s_i>m$ 入 $S_3$（$\Theta(n)$）；
+\item 分支：
+\begin{itemize}
+\item $k\le|S_1|$：调用 $\text{Select}(S_1,k)$；
+\item $|S_1|<k\le|S_1|+|S_2|$：返回 $m$；
+\item $k>|S_1|+|S_2|$：调用 $\text{Select}(S_3,k-|S_1|-|S_2|)$。
+\end{itemize}
+\end{enumerate}
+
+\key{关键性质}：$S$ 中至少 $3\lfloor n/5-2\rfloor/2\ge 3n/10-6$ 个元素 $\ge m$，也至少 $3n/10-6$ 个 $\le m$。故 $S_1,S_3$ 大小最多为 $n-(3n/10-6)=7n/10+6$，递归代价 $T(7n/10+6)$。
+
+$$\recurrence{T(n)=T(n/5)+T(7n/10+6)+\Theta(n)\le O(n)}$$
+
+\key{第二数学归纳法证明}：$n<50$ 显然成立。设 $n\le m$ 时 $T(m)\le cm$，则 $n=m+1$ 时：
+\begin{align*}
+T(m+1)&\le c\frac{m+1}{5}+c\Big(\frac{7(m+1)}{10}+6\Big)+a(m+1)\\
+&=\Big(\frac{9c}{10}+a\Big)(m+1)+6c\le O(m+1)
+\end{align*}
+（取 $c$ 足够大使 $9c/10+a\le c$ 即可。）
+
+\section{七、最近点对}
+\key{问题}：二维平面 $n$ 个点中找距离最近的两点。输入 $Q=\{p_1,\ldots,p_n\}$，输出最近点对 $(p_r,p_s)$。欧氏距离：
+$$\text{Dis}(p_i,p_j)=\sqrt{(x_i-x_j)^2+(y_i-y_j)^2}$$
+
+\key{预处理}：若 $|Q|=1$ 则结束；将 $Q$ 按 $x$、$y$ 坐标分别排序。
+
+\key{分治}：
+\begin{enumerate}
+\item \key{Divide}：计算 $x$ 坐标中位数 $m$，用垂线 $x=m$ 将点集分为大小相等的 $L,R$；
+\item \key{Conquer}：递归求 $L,R$ 的最近点对 $(p_1,p_2),(q_1,q_2)$，令 $d=\min(d_L,d_R)$；
+\item \key{Combine}：在临界区 $[m-d,m+d]$ 中查找距离小于 $d$ 的跨区点对 $(p_l,q_r)$；若找到则为答案，否则取两侧较小者。
+\end{enumerate}
+
+\key{临界区为何只需 6 次比较}：对左临界区任一点 $p$，若右临界区 $q$ 满足 $\text{Dis}(p,q)<d$，则 $q$ 必落在以 $p$ 为中心、$d\times 2d$ 的矩形 $D$ 内。该矩形内两两距离 $\ge d$ 的点至多 \key{6 个}（鸽巢原理：将矩形分为 6 个小格，每格对角线 $<d$）。故每点最多只需与后续 6 个点比较。
+
+\key{伪代码}：
+\begin{lstlisting}[style=pseudo]
+CPair(i, j, Q)  // 返回 Q[i..j] 最近距离 d 及点对, 并按 y 排序
+  n = j - i + 1
+  if n < 3 then return 暴力计算的 (d, p, q)
+  mid = (i + j) / 2;  x_mid = Qx[mid]
+  (d1, pr, ps)  = CPair(i, mid, Q)      // T(n/2)
+  (d2, pr', ps') = CPair(mid+1, j, Q)   // T(n/2)
+  (d, pr, ps) = d1, d2 中较小者
+  归并 Q[i..mid] 与 Q[mid+1..j] 按 y 排序  // O(n)
+  Yd = 落于 [x_mid-d, x_mid+d] 带中按 y 排好序的点  // 不需重新排序
+  对 Yd 任一点, 与后 6 个比较找最小 (d', p, q)
+  if d' < d return (d', p, q) else return (d, pr, ps)
+\end{lstlisting}
+
+$$T(n)=\begin{cases}O(1)&n=2\\2T(n/2)+O(n)&n\ge3\end{cases}$$
+用主定理：$\recurrence{T(n)=O(n\log n)}$
+
+\section{八、快速傅立叶变换（FFT）}
+\key{直观}：任何波形可由多个正弦波叠加近似（1 个、2 个、4 个、10 个正弦波叠加逐渐逼近）。输入为长度 $n$（一般为 $2^k$）的离散信号序列，输出为一系列频率上的振幅和相位。
+
+\key{离散傅立叶变换}：令 $\omega_n=e^{2\pi i/n}$（$n$ 阶复根），则 $\omega_n^n=e^{2\pi i}=\cos2\pi+i\sin2\pi=1$。
+$$y_k=\sum_{j=0}^{n-1}a_j\omega_n^{kj}=a_0+a_1\omega_n^k+a_2\omega_n^{2k}+\cdots+a_{n-1}\omega_n^{(n-1)k}$$
+
+\key{关键性质}：
+$$\omega_n^{2k}=e^{2\pi i\cdot2k/n}=e^{2\pi i\cdot k/(n/2)}=\omega_{n/2}^{k}\quad(\text{如 }\omega_8^2=\omega_4^1)$$
+$$\omega_n^{n/2}=-1$$
+
+\key{奇偶分解}：
+\begin{align*}
+y_k^{\text{偶}}&=a_0+a_2\omega_n^{2k}+\cdots=a_0+a_2\omega_{n/2}^{k}+a_4\omega_{n/2}^{2k}+\cdots\\
+y_k^{\text{奇}}&=\omega_n^k\big(a_1+a_3\omega_{n/2}^{k}+a_5\omega_{n/2}^{2k}+\cdots\big)
+\end{align*}
+
+\key{分治}：将系数按奇偶下标分为 $a^{[0]}=(a_0,a_2,\ldots,a_{n-2})$ 和 $a^{[1]}=(a_1,a_3,\ldots,a_{n-1})$，递归计算 $y^{[0]},y^{[1]}$，合并：
+\begin{align*}
+y_k&=y_k^{[0]}+\omega_n^k y_k^{[1]}\\
+y_{k+n/2}&=y_k^{[0]}-\omega_n^k y_k^{[1]}\quad(\text{利用 }\omega_n^{n/2}=-1)
+\end{align*}
+其中 $k=0,1,\ldots,n/2-1$。
+
+\key{伪代码}：
+\begin{lstlisting}[style=pseudo]
+RECURSIVE-FFT(a)
+  n = a.length
+  if n == 1 return a
+  w_n = e^(2*pi*i/n);  w = 1
+  a[0] = (a0, a2, ..., a_{n-2})
+  a[1] = (a1, a3, ..., a_{n-1})
+  y[0] = RECURSIVE-FFT(a[0])   // T(n/2)
+  y[1] = RECURSIVE-FFT(a[1])   // T(n/2)
+  for k = 0 to n/2 - 1         // O(n)
+    y_k       = y[0]_k + w * y[1]_k
+    y_{k+n/2} = y[0]_k - w * y[1]_k
+    w = w * w_n
+  return y
+\end{lstlisting}
+
+$$\recurrence{T(n)=2T(n/2)+O(n)=O(n\log n)}$$
+
+\section{九、寻找凸包}
+\key{定义}：给定平面 $n$ 点集 $Q$，凸包 $P$ 是包含 $Q$ 的最小凸多边形，$Q$ 的点在 $P$ 上或内部。凸多边形性质：连接 $P$ 内任意两点的边都在 $P$ 内。
+
+\subsection{Graham 扫描}
+\key{基本思想}：找最下最左顶点 $p_0$，其余点与 $p_0$ 连线按极角从小到大排序，从夹角最小的开始寻找凸包点。
+
+\key{伪代码}：
+\begin{lstlisting}[style=pseudo]
+Graham-scan(Q)
+  1. 求 Q 中 y 坐标最小(最下最左)的点 p0
+  2. 按与 p0 极角(逆时针)排序其余点, 得 <p1,...,pm>   // O(n log n)
+  3. Push(p0,S); Push(p1,S); Push(p2,S)                  // O(1)
+  4. for i = 3 to m do                                    // O(n)
+  5.   while Next-to-top(S), Top(S), pi 形成非左移动 do
+  6.     Pop(S)
+  7.   Push(pi, S)
+  8. return S
+\end{lstlisting}
+
+\key{循环为何 $O(n)$}：摊还分析——最多 $n$ 次入栈，出栈也最多 $n$ 次。
+
+\key{复杂度}：排序 $O(n\log n)$，扫描 $O(n)$，总计 \complexity{$O(n\log n)$}。
+
+\subsection{分治法（QuickHull 思想）}
+\begin{enumerate}
+\item 取两极端点：最右最下点 $p_{dr}$ 与最左最上点 $p_{ul}$，有向线 $p_{dr}p_{ul}$ 将整个凸包划分为右凸包和左凸包，分别递归；
+\item 设 $S_1$ 是严格在直线 $p_{dr}p_{ul}$ 右边的点集（可能为空），在 $S_1$ 中找距直线最远的点 $b$；
+\item 连接 $p_{dr}b$ 与 $bp_{ul}$，把 $p_{dr}b$ 右侧点集记为 $A$、$bp_{ul}$ 右侧点集记为 $B$，对两边分别递归。
+\end{enumerate}
+\key{复杂度}：平均 $O(n\log n)$，最坏 $O(n^2)$。
+
+\section{十、经典习题}
+\subsection{两有序数组中位数}
+\key{等长}（$X,Y$ 各 $n$ 个有序数，求 $2n$ 个数中位数，$O(\log n)$）。
+
+\key{思想}：分别取两数组中间元素 $x=X[\lfloor n/2\rfloor],y=Y[\lfloor n/2\rfloor]$ 比较：
+\begin{itemize}
+\item $x=y$：它们就是合并后中间位置的值，直接返回；
+\item $x<y$：$X$ 的较小一半和 $Y$ 的较大一半都不可能成为中位数，排除之，保留 $X$ 右半、$Y$ 左半；
+\item $x>y$：对称地保留 $X$ 左半、$Y$ 右半。
+\end{itemize}
+每次比较后问题规模缩小一半，直到剩余元素足够少直接计算。
+$$\recurrence{T(n)=T(n/2)+O(1)=O(\log n)}$$
+
+\key{示例}：$X=[1,3,5,7],Y=[2,4,6,8]$。$x=5,y=6$，$x<y$，排除 $X$ 的 $[1,3]$ 与 $Y$ 的 $[6,8]$，剩 $X'=[5,7],Y'=[2,4]$；再比较 $x'=7,y'=4$，$x'>y'$，保留 $X''=[5],Y''=[4]$，合并 $[4,5]$ 中位数 $4.5$。
+
+\key{不等长}（$X[0..m-1],Y[0..n-1]$，$O(\log(m+n))$）：\key{二分划分}。设 $N=m+n$，把两数组划分为左右两部分，左边含前 $\lceil N/2\rceil$ 个元素。在 $X$ 中取前 $i$ 个、$Y$ 中取前 $j=\lceil N/2\rceil-i$ 个放入左边，则 $i+j=\lceil N/2\rceil$。要保证左边所有元素 $\le$ 右边，需同时满足：
+$$X[i-1]\le Y[j]\quad(\text{否则 }X\text{ 取多了，}i\text{ 应减小})$$
+$$Y[j-1]\le X[i]\quad(\text{否则 }X\text{ 取少了，}i\text{ 应增大})$$
+对 $i$ 在 $[\max(0,\lceil N/2\rceil-n),\min(m,\lceil N/2\rceil)]$ 内二分定位划分点。找到后中位数由 $\max(X[i-1],Y[j-1])$（$N$ 为奇）或与 $\min(X[i],Y[j])$ 的平均（$N$ 为偶）给出。复杂度 $O(\log\min(m,n))$。
+
+\subsection{最大子数组}
+\key{问题}：含 $n$ 个整数（有正有负）的数组 $A$，找和最大的非空连续子数组，$O(n\log n)$。
+
+\key{分治}：划分后最优解只有三种位置：
+\begin{enumerate}
+\item 完全落在左半 $A[lo..mid]$——递归；
+\item 完全落在右半 $A[mid+1..hi]$——递归；
+\item 跨越中点 $A[i..j]$（$i\le mid<j$）——$O(n)$ 直接算。
+\end{enumerate}
+\key{跨界计算}：从 $mid$ 往左扫累加，记录最大前缀和 $best_l$；从 $mid+1$ 往右扫累加，记录最大后缀和 $best_r$；跨界最优 $=best_l+best_r$。\key{注意}：两侧都必须至少取一个元素，初值设 $-\infty$ 而非 0，否则全负数组会错误返回 0。三者取最大即为当前区间答案。
+$$\recurrence{T(n)=2T(n/2)+\Theta(n)=\Theta(n\log n)}$$
+
+\key{示例}：$[0,-2,3,5,-1,2]$，最优子数组 $[3,5,-1,2]$ 和为 9；$[-9,-2,-3,-5,-3]$ 全负，最优为单元素 $[-2]$，返回 $-2$。（可进一步优化为 $O(n)$ 动态规划：$f(i)=\max(a_i,f(i-1)+a_i)$。）
+
+\subsection{循环移位}
+\key{问题}：升序数组循环右移若干位，求移位数。
+
+\key{思路}：右移 $k$ 位后，原第 0 位的最小元素被推到下标 $k$，故\key{求移位数 $=$ 求最小元素下标}。移位后数组由两段各自升序的序列拼接，且前段所有元素大于后段，断点就在最小值处。有序性只在一个点被破坏，可二分而不必 $O(n)$ 扫描。
+\begin{lstlisting}[style=pseudo]
+shift_count(A):
+  lo, hi = 0, len(A)-1
+  while lo < hi:
+    if A[lo] < A[hi]: return lo   // 整段已升序, 最小值在 lo
+    mid = (lo+hi)/2
+    if A[mid] >= A[lo]: lo = mid+1  // mid 在前段, 断点在右侧
+    else: hi = mid                  // mid 在后段, 断点在 [lo,mid]
+  return lo
+\end{lstlisting}
+\key{示例}：$[4,5,6,7,1,2,3]$，最小值 1 在下标 4，故右移了 4 位。复杂度 $O(\log n)$。
+
+\subsection{两元素和为 $X$}
+\key{问题}：$n$ 个实数集合 $S$ 和实数 $x$，判断是否有两元素之和为 $x$。
+
+\key{分治框架}：对半切 $S_L,S_R$，满足条件的一对只有三种位置：都在 $S_L$、都在 $S_R$、各一个。前两种递归解决；关键是第三种跨界合并要做到 $O(n)$——若直接二重循环枚举跨界组合，则 $T(n)=2T(n/2)+O(n^2)=O(n^2)$，分治白做。
+
+\key{做法}：让递归除返回「有没有找到」外，还顺带返回\key{排好序的子数组}（即把归并排序嵌进来）。两半都有序后，跨界检查用双指针一遍扫完：
+\begin{itemize}
+\item $i$ 指向 $S_L$ 最小端，$j$ 指向 $S_R$ 最大端；
+\item $S_L[i]+S_R[j]<x$：和偏小，$i{+}{+}$；
+\item $S_L[i]+S_R[j]>x$：和偏大，$j{-}{-}$；
+\item 相等：找到，返回真。
+\end{itemize}
+双指针每步排除一行或一列，$O(n)$ 合并，总 $\recurrence{T(n)=2T(n/2)+O(n)=O(n\log n)}$。
+
+\subsection{逆序对}
+\key{问题}：序列 $a_1,\ldots,a_N$，若 $i<j$ 且 $a_i>a_j$ 则 $(a_i,a_j)$ 构成一个逆序对，求整个序列逆序对个数。
+
+\key{分治}：挂在归并排序框架上。切成左右两半，逆序对按两端位置分三类：
+$$\text{总数}=\text{左半内部}+\text{右半内部}+\text{跨越两半}$$
+前两类递归；\key{跨界在归并时顺手数}：两半已排好序，归并时若取了右半 $R[j]$（说明 $R[j]<L[i]$），则 $L$ 中从 $i$ 到末尾的所有元素都比 $R[j]$ 大，且它们在原序列中都排在 $R[j]$ 前面，于是一次性产生 $\text{len}(L)-i$ 个逆序对，累加即可。
+$$\recurrence{T(n)=2T(n/2)+\Theta(n)=\Theta(n\log n)}$$
+
+\key{示例}：$(4,3,2)$。左半 $(4)$、右半 $(3,2)$。右半内部逆序对 $(3,2)$ 计 1；归并时 $3<4$ 产生 1 个 $(4,3)$，$2<4$ 产生 1 个 $(4,2)$，共 3 个：$(4,3),(4,2),(3,2)$。
+
+\subsection{天际轮廓线}
+\key{问题}：$n$ 座建筑 $B_i=(a_i,b_i,h_i)$（$a_i$ 左下顶点、$b_i$ 右下顶点、$h_i$ 高），求天际轮廓（高度变化点序列），$O(n\log n)$。
+
+\key{示例}：8 座建筑 $(1,5,11)$, $(2,7,6)$, $(3,9,13)$, $(12,16,7)$, $(14,25,3)$, $(19,22,18)$, $(23,29,13)$, $(24,28,4)$，输出 9 个变化点 $(1,11)$, $(3,13)$, $(9,0)$, $(12,7)$, $(16,3)$, $(19,18)$, $(22,3)$, $(23,13)$, $(29,0)$。单建筑 $(1,5,11)$ 输出 $(1,11),(5,0)$。
+
+\key{分治}：
+\begin{enumerate}
+\item \key{Divide}：将建筑列表按 $x$ 对半分；
+\item \key{Conquer}：左右递归求各自子轮廓（单建筑直接返回 $(a,h),(b,0)$）；
+\item \key{Combine}：归并两个子轮廓——按 $x$ 扫描线推进，维护左右当前高度 $h_L,h_R$，当前轮廓高度 $=\max(h_L,h_R)$，仅在该值变化时记录变化点 $(x,\max)$。
+\end{enumerate}
+归并 $O(n)$，总 $\recurrence{T(n)=2T(n/2)+O(n)=O(n\log n)}$。
+
+\end{multicols*}
+\end{document}

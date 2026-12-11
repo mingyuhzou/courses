@@ -1,0 +1,212 @@
+\documentclass[8pt,landscape,a3paper]{extarticle}
+\usepackage[margin=6mm,top=8mm,bottom=6mm]{geometry}
+\usepackage{multicol}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{fontspec}
+\usepackage{xeCJK}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+\usepackage{tcolorbox}
+\usepackage{titlesec}
+\usepackage{listings}
+\usepackage{graphicx}
+\graphicspath{{imgs/}{../imgs/}}
+
+\setCJKmainfont{Songti SC}
+\setCJKsansfont{STHeiti}
+\setmainfont{Times New Roman}
+\setsansfont{Helvetica}
+\setmonofont{Menlo}
+
+\definecolor{seublue}{RGB}{0,51,102}
+\definecolor{seugold}{RGB}{180,140,0}
+\definecolor{lightblue}{RGB}{240,245,250}
+\definecolor{codegray}{RGB}{248,248,248}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\sffamily\bfseries 算法设计与分析 — \chaptertitle\ Cheat Sheet}
+\fancyhead[R]{\small\sffamily 东南大学计算机学院}
+\fancyfoot[C]{\small\sffamily 第 \thepage\ 页}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0pt}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0pt}
+\setlength{\columnsep}{4mm}
+\setlength{\columnseprule}{0.2pt}
+\setlength{\abovedisplayskip}{2pt}
+\setlength{\belowdisplayskip}{2pt}
+\setlength{\abovedisplayshortskip}{1pt}
+\setlength{\belowdisplayshortskip}{1pt}
+\setlist{nosep,leftmargin=*,topsep=0pt,partopsep=0pt,parsep=0pt,itemsep=0.5pt}
+
+\titleformat{\section}{\sffamily\bfseries\large\color{seublue}}{}{0pt}{}[\vspace{-2pt}\rule{\linewidth}{0.6pt}]
+\titlespacing*{\section}{0pt}{4pt}{2pt}
+\titleformat{\subsection}{\sffamily\bfseries\normalsize\color{seublue}}{}{0pt}{}
+\titlespacing*{\subsection}{0pt}{3pt}{1pt}
+\titleformat{\subsubsection}{\sffamily\bfseries\small\color{seublue}}{}{0pt}{}
+\titlespacing*{\subsubsection}{0pt}{2pt}{1pt}
+
+\newcommand{\key}[1]{\textbf{\color{seublue}#1}}
+\newcommand{\complexity}[1]{\textcolor{seugold}{\textbf{#1}}}
+\newcommand{\recurrence}[1]{\boxed{#1}}
+\newcommand{\cheatimg}[2][0.60\linewidth]{%
+  \par\smallskip\noindent\makebox[\linewidth][c]{\includegraphics[width=#1,height=22mm,keepaspectratio]{#2}}\par\smallskip
+}
+\newcommand{\cheatimgpair}[2]{%
+  \par\smallskip\noindent\makebox[\linewidth][c]{%
+    \includegraphics[width=0.47\linewidth,height=20mm,keepaspectratio]{#1}\hspace{2mm}%
+    \includegraphics[width=0.47\linewidth,height=20mm,keepaspectratio]{#2}%
+  }\par\smallskip
+}
+
+\lstdefinestyle{pseudo}{
+  basicstyle=\ttfamily\scriptsize,
+  backgroundcolor=\color{codegray},
+  frame=single,framerule=0.3pt,rulecolor=\color{seublue},
+  xleftmargin=2pt,xrightmargin=2pt,
+  aboveskip=2pt,belowskip=2pt,
+  breaklines=true,columns=fullflexible,
+  morekeywords={if,then,else,return,for,to,do,while,repeat,until,and,or,not}
+}
+
+\begin{document}
+\small
+\begin{multicols*}{4}
+
+\newcommand{\chaptertitle}{搜索}
+
+\section{一、树的搜索}
+\key{思想}：很多问题可表示为树，用树搜索算法求解。通过不断地为赋值集合分类来建立树。
+
+\key{CNF-SAT}：$n$ 个布尔变元逐层赋值（$x_1=1/0$，再 $x_2=1/0$……）构成分支树。
+
+\key{8 数码问题}：输入 8 个编号小方块的魔方，输出移动系列使魔方达到目标状态。每个状态为一个节点，移动产生子节点。
+
+\key{汉密尔顿环}：沿 $n$ 条边经过每个节点一次并回到起点的环。从起点逐层扩展未访问节点构成搜索树。
+
+\section{二、基本搜索策略}
+\subsection{广度优先搜索（BFS）}
+\begin{enumerate}
+\item 构造由根组成的队列 $Q$；
+\item 若 $Q$ 的第一个元素 $x$ 是目标节点则停止；
+\item 从 $Q$ 删除 $x$，把 $x$ 的所有子节点加入 $Q$ 末尾；
+\item 若 $Q$ 空则失败，否则转 2。
+\end{enumerate}
+\key{特点}：逐层扩展，先找到的解深度最浅（边数最少），但空间开销大。
+
+\subsection{深度优先搜索（DFS）}
+\begin{enumerate}
+\item 构造由根构成的单元素栈 $S$；
+\item 若 Top$(S)$ 是目标节点则停止；
+\item Pop$(S)$，把 Top$(S)$ 的所有子节点压入栈顶；
+\item 若 $S$ 空则失败，否则转 2。
+\end{enumerate}
+\key{特点}：沿一条路径深入，空间开销小，但可能陷入深枝而漏掉浅层解。
+
+\key{应用}：子集合和（$S=\{7,5,1,2,10\}$ 找子集和为 9）、汉密尔顿环均可用 DFS/BFS 在搜索树上求解。
+
+\section{三、搜索策略的优化}
+\subsection{爬山法（Hill Climbing）}
+\key{思想}：优化的深度优先搜索。遇到多个节点可扩展时，用贪心方法确定搜索方向，使用启发式测度排序节点扩展顺序。
+
+\key{启发式测度}：8-Puzzle 中 $f(n)=W(n)$，$W(n)$ 为节点 $n$ 中处于错误位置的方块数。例：某状态方块 1、2、8 错位则 $f(n)=3$。
+
+\key{算法}：
+\begin{enumerate}
+\item 构造由根组成的单元素栈 $S$；
+\item 若 Top$(S)$ 是目标节点则停止；
+\item Pop$(S)$；
+\item $S$ 的子节点按启发测度由大到小顺序压入 $S$（测度小的先弹出扩展）；
+\item 若 $S$ 空则失败，否则转 2。
+\end{enumerate}
+
+\subsection{Best-First 策略}
+\key{思想}：结合深度优先和广度优先的优点，根据评价函数，在目前产生的所有节点中选择具有最小评价函数值的节点扩展。
+
+\key{算法}：
+\begin{enumerate}
+\item 用评价函数构造堆 $H$，初始为根组成的单元素堆；
+\item 若 $H$ 的根 $r$ 是目标节点则停止；
+\item 从 $H$ 删除 $r$，把 $r$ 的子节点插入 $H$；
+\item 若 $H$ 空则失败，否则转 2。
+\end{enumerate}
+
+\subsection{分支界限法（Branch and Bound）}
+\key{三要素}：产生分支的机制（用前面任一策略）；产生一个界限（可通过发现可能解）；进行分支界限搜索，剪除不可能产生优化解的分支。
+
+\key{应用}：0/1 背包、人员分配、旅行商问题等优化问题。
+
+\section{四、人员分配问题}
+\key{问题}：人 $P=\{P_1..P_n\}$（$P_1<\cdots<P_n$），工作 $J=\{J_1..J_n\}$（偏序集），代价矩阵 $[C_{ij}]$ 为 $P_i$ 做 $J_j$ 的代价。求分配矩阵 $[X_{ij}]$ 使 $\sum C_{ij}X_{ij}$ 最小，每人一工作、不同人不同工作，且满足偏序 $f(P_i)\le f(P_j)\Rightarrow P_i\le P_j$。
+
+\key{拓朴排序}：偏序集 $(S,\le)$ 的拓朴序列 $\langle s_1..s_n\rangle$ 满足 $s_i\le s_j\Rightarrow s_i$ 排在 $s_j$ 前。可能解 $P_1\to J_{k_1},\ldots,P_n\to J_{k_n}$ 中 $J_{k_1}..J_{k_n}$ 必是一个拓朴排序序列。
+
+\key{拓朴序列树生成}：
+\begin{enumerate}
+\item 生成树根 root；
+\item 选择偏序集中没有前序元素的所有元素作为 root 子节点；
+\item 对 root 每个子节点 $v$：$S=S-\{v\}$，把 $v$ 作为根递归处理 $S$。
+\end{enumerate}
+
+\key{解代价下界}：把代价矩阵某行（列）各元素减去同一个数不影响优化解。每行（列）减去该行（列）最小数，使每行每列至少一个零且其余非负。\key{每行（列）减去的数的和即为解的下界}。
+例：减 $12,26,3,10,3$，下界 $=12+26+3+10+3=54$。
+
+\key{分支界限搜索（爬山法）}：
+\begin{enumerate}
+\item 建立根节点，权值为解代价下界；
+\item 用爬山法类似拓朴序列树生成，每产生一节点，其权值为加工后代价矩阵对应元素加父节点权值；
+\item 一旦发现可能解，将其代价作为界限，循环进行分支界限搜索：剪掉不能导致优化解的子解，用爬山法继续扩展新增节点，直至发现优化解。
+\end{enumerate}
+
+\section{五、旅行商问题（分支界限）}
+\key{问题}：无向连通图，每对节点间有非负加权边，求经过每个节点一次并返回起点的最小代价路径。
+
+\key{根节点下界}：对代价矩阵每行（列）减最小数，减去的数之和为下界。例：$L.B=96$。
+
+\key{分支}：选择使子节点代价下界增加最小的划分边（如 $(4,6)$），左子节点为包括该边的所有解集合，右子节点为不包括该边的所有解集合。
+
+\key{左子节点（包括边）}：删除该边对应的行和列，反向边置 $\infty$（防子环），再对不含 0 的行（列）减最小数，累加下界。例：第 5 行减 3，下界 $96+3=99$。
+
+\key{右子节点（不包括边）}：把该边代价置 $\infty$，再对不含 0 的行（列）减最小数。例：第 4 行减 32，下界 $96+32=128$。
+
+\key{标准 4 步流程}：
+\begin{enumerate}
+\item \key{行列归约}：对角线置 $\infty$，行减行最小、不含 0 的列减列最小，减数之和 $=$ 初始下界 $L.B$（例 $L.B=96$）；
+\item \key{选划分边 $(u,v)$}：对各 0 位置算惩罚值 $=$ 同行其余最小 $+$ 同列其余最小，选\key{惩罚值最大}的 0 边；
+\item \key{左右分支}：右（不含 $(u,v)$）置 $C[u,v]=\infty$ 并归约，$L.B_{\text{右}}=L.B_{\text{父}}+\text{惩罚}$；左（含 $(u,v)$）删第 $u$ 行第 $v$ 列、反向边 $C[v,u]=\infty$（防小环），复查不含 0 的行列再归约，$L.B_{\text{左}}=L.B_{\text{父}}+\text{新归约和}$；
+\item \key{扩展与剪枝}：优先扩展最小 $L.B$；拼出完整回路得上界 $U.B$（例 $1{-}4{-}6{-}7{-}3{-}5{-}2{-}1$ 代价 126），剪掉所有 $L.B\ge U.B$ 分支（如右子树 $128>126$）。
+\end{enumerate}
+\cheatimgpair{image-20261210204448490.jpg}{image-20261210204558479.jpg}
+
+\section{六、A* 算法}
+\key{基本思想}：
+\begin{enumerate}
+\item 使用 Best-first 策略搜索树；
+\item 节点 $n$ 的代价函数 $f(n)=g(n)+h(n)$，$g(n)$ 是从根到 $n$ 的路径代价，$h(n)$ 是从 $n$ 到某目标节点的优化路径代价的估计；
+\item 对所有 $n$，$h(n)\le h^*(n)$（可采纳性/不高估）；
+\item 当选择到的节点是目标节点时算法停止，返回优化解。
+\end{enumerate}
+
+\key{代价函数}：$g(n)=$ 根到 $n$ 的代价；$h^*(n)=n$ 到目标的优化路径代价（未知，用 $h(n)$ 估计）；$f^*(n)=g(n)+h^*(n)$。因 $h(n)\le h^*(n)$，故 $f(n)=g(n)+h(n)\le f^*(n)$。
+
+\key{最优性证明}：设 $t$ 为选中目标节点，$n$ 为任意扩展节点。
+\begin{enumerate}
+\item Best-first：$f(t)\le f(n)$；
+\item 可采纳性：$f(t)\le f(n)\le f^*(n)$；
+\item $\{f^*(n)\}$ 中必有优化解代价 $f^*(s)$，故 $f(t)\le f^*(s)$；
+\item $t$ 是目标 $h(t)=0$，$f(t)=g(t)\le f^*(s)$；
+\item $g(t)$ 是可能解，$g(t)\ge f^*(s)$，故 $f(t)=g(t)=f^*(s)$ 为优化解。
+\end{enumerate}
+
+\key{终止注意}：\key{不是一看到 $T$ 就立刻停}，必须等 $T$ 成为所有待扩展节点里 $f$ 最小的那个才停。
+
+\key{最短路径示例}：$h(n)$ 取节点出边最小权值（必不高估），$h(T)=0$。$S$ 扩展得 $V_1(4),V_2(5),V_3(6)$；依次扩展最小 $f$ 节点 $V_1\to V_2\to V_4$，得 $T$ 的 $f=g=7$，待所有 $f<7$ 节点扩展完后 $T$ 最小而终止，最短路 $S{\to}V_1{\to}V_4{\to}T=7$。
+\cheatimgpair{image-20261210210150051.jpg}{image-20261210210201671.jpg}
+\cheatimgpair{image-20261210210215622.jpg}{image-20261210210225690.jpg}
+\cheatimg[0.58\linewidth]{image-20261210210235879.jpg}
+
+\end{multicols*}
+\end{document}

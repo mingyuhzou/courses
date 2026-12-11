@@ -1,0 +1,208 @@
+\documentclass[8pt,landscape,a3paper]{extarticle}
+\usepackage[margin=6mm,top=8mm,bottom=6mm]{geometry}
+\usepackage{multicol}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{fontspec}
+\usepackage{xeCJK}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+\usepackage{tcolorbox}
+\usepackage{titlesec}
+\usepackage{listings}
+\usepackage{graphicx}
+\graphicspath{{imgs/}{../imgs/}}
+
+\setCJKmainfont{Songti SC}
+\setCJKsansfont{STHeiti}
+\setmainfont{Times New Roman}
+\setsansfont{Helvetica}
+\setmonofont{Menlo}
+
+\definecolor{seublue}{RGB}{0,51,102}
+\definecolor{seugold}{RGB}{180,140,0}
+\definecolor{lightblue}{RGB}{240,245,250}
+\definecolor{codegray}{RGB}{248,248,248}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\sffamily\bfseries 算法设计与分析 — \chaptertitle\ Cheat Sheet}
+\fancyhead[R]{\small\sffamily 东南大学计算机学院}
+\fancyfoot[C]{\small\sffamily 第 \thepage\ 页}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0pt}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0pt}
+\setlength{\columnsep}{4mm}
+\setlength{\columnseprule}{0.2pt}
+\setlength{\abovedisplayskip}{2pt}
+\setlength{\belowdisplayskip}{2pt}
+\setlength{\abovedisplayshortskip}{1pt}
+\setlength{\belowdisplayshortskip}{1pt}
+\setlist{nosep,leftmargin=*,topsep=0pt,partopsep=0pt,parsep=0pt,itemsep=0.5pt}
+
+\titleformat{\section}{\sffamily\bfseries\large\color{seublue}}{}{0pt}{}[\vspace{-2pt}\rule{\linewidth}{0.6pt}]
+\titlespacing*{\section}{0pt}{4pt}{2pt}
+\titleformat{\subsection}{\sffamily\bfseries\normalsize\color{seublue}}{}{0pt}{}
+\titlespacing*{\subsection}{0pt}{3pt}{1pt}
+\titleformat{\subsubsection}{\sffamily\bfseries\small\color{seublue}}{}{0pt}{}
+\titlespacing*{\subsubsection}{0pt}{2pt}{1pt}
+
+\newcommand{\key}[1]{\textbf{\color{seublue}#1}}
+\newcommand{\complexity}[1]{\textcolor{seugold}{\textbf{#1}}}
+\newcommand{\recurrence}[1]{\boxed{#1}}
+\newcommand{\cheatimg}[2][0.60\linewidth]{%
+  \par\smallskip\noindent\makebox[\linewidth][c]{\includegraphics[width=#1,height=22mm,keepaspectratio]{#2}}\par\smallskip
+}
+\newcommand{\cheatimgpair}[2]{%
+  \par\smallskip\noindent\makebox[\linewidth][c]{%
+    \includegraphics[width=0.47\linewidth,height=20mm,keepaspectratio]{#1}\hspace{2mm}%
+    \includegraphics[width=0.47\linewidth,height=20mm,keepaspectratio]{#2}%
+  }\par\smallskip
+}
+
+\lstdefinestyle{pseudo}{
+  basicstyle=\ttfamily\scriptsize,
+  backgroundcolor=\color{codegray},
+  frame=single,framerule=0.3pt,rulecolor=\color{seublue},
+  xleftmargin=2pt,xrightmargin=2pt,
+  aboveskip=2pt,belowskip=2pt,
+  breaklines=true,columns=fullflexible,
+  morekeywords={if,then,else,return,for,to,do,while,repeat,until,and,or,not}
+}
+
+\begin{document}
+\small
+\begin{multicols*}{4}
+
+\newcommand{\chaptertitle}{动态规划}
+
+\section{一、动态规划原理}
+\key{与分治对比}：都是把问题分解为规模减小的同类子问题。
+\begin{itemize}
+\item \key{分治}：子问题相互独立，若不独立将重复计算；
+\item \key{动态规划}：子问题相关、解被重复使用，每个子问题只求解一次，结果存表，以后直接存取。
+\end{itemize}
+
+\key{两个基本条件}：
+\begin{enumerate}
+\item \key{最优子结构}：问题的最优解包含了子问题的最优解；
+\item \key{重叠子问题}：求解过程中很多子问题的解将被多次使用。
+\end{enumerate}
+
+\key{两种实现}：自底向上填表法；递归备忘录法（自顶向下 + 缓存）。
+
+\key{适用小结}：具有最优子结构与高度重复性时可用 DP。非 NP-hard 问题可获高效算法；NP-hard 问题 DP 性能一般不算太坏。
+
+\section{二、矩阵连乘}
+\key{背景}：$p\times q$ 与 $q\times r$ 矩阵相乘需 $pqr$ 次乘法。不同计算顺序代价不同。
+例：$M_1(10{\times}100),M_2(100{\times}5),M_3(5{\times}50)$：
+\begin{itemize}
+\item $M_1(M_2M_3)$：$100{\cdot}5{\cdot}50+10{\cdot}100{\cdot}50=25000+50000=75000$；
+\item $(M_1M_2)M_3$：$10{\cdot}100{\cdot}5+10{\cdot}5{\cdot}50=5000+2500=7500$。
+\end{itemize}
+
+\key{解空间}：$n$ 个矩阵连乘的方法数 $p(n)$ 为 Catalan 数 $\frac1n\binom{2(n-1)}{n-1}$，指数级，无法枚举。
+
+\key{最优子结构}：在 $k$ 处断开 $(M_1\cdots M_k)(M_{k+1}\cdots M_n)$，最小乘法数 $=m[1,k]+m[k+1,n]+r_1 c_k c_n$。
+
+\key{状态}：$m[i,j]$ 表示 $M_i\cdots M_j$ 的最小乘法次数。
+$$\recurrence{m[i,j]=\begin{cases}0&i=j\\\min_{i\le k<j}\{m[i,k]+m[k+1,j]+r_{i-1}c_k c_j\}&i<j\end{cases}}$$
+
+\key{自底向上}：按链长 $x=1..n-1$ 递增填表，$s[i,j]$ 记录最优断开点 $k$。时间 $O(n^3)$，空间 $O(n^2)$。
+
+\section{三、钢条切割}
+\key{问题}：长度 $n$ 英寸钢条，价格表 $p_i$，求最大收益切割方案。
+例：$p=[1,5,8,9]$（长度 1..4），4 英寸切成 2 段 2 英寸收益最大为 10。
+
+\key{状态}：$r(n)$ 为长度 $n$ 的最大收益。从一端切下长度 $i$（收益 $p_i$），剩余 $n-i$ 按最优切割：
+$$\recurrence{r(n)=\max_{1\le i\le n}\{p_i+r(n-i)\},\qquad r(0)=0}$$
+$i=n$ 对应整段不切。自底向上依次算 $r[1..n]$，时间 $O(n^2)$。
+
+\section{四、最长公共子序列（LCS）}
+\key{子序列}：$Z=\langle x_{i_1},\ldots,x_{i_k}\rangle$ 且 $i_1<\cdots<i_k$。公共子序列同时是 $X,Y$ 的子序列。
+
+\key{最优子结构}：设 $Z$ 是 $X,Y$ 的 LCS：
+\begin{itemize}
+\item 若 $x_m=y_n$：则 $z_k=x_m=y_n$，$\text{LCS}(m,n)=\text{LCS}(m-1,n-1)+1$；
+\item 若 $x_m\ne y_n$：$\text{LCS}(m,n)=\max\{\text{LCS}(m-1,n),\text{LCS}(m,n-1)\}$。
+\end{itemize}
+
+\key{递归方程}：
+$$\recurrence{LCS[i,j]=\begin{cases}0&i=0\text{ 或 }j=0\\LCS[i-1,j-1]+1&x_i=y_j\\\max(LCS[i,j-1],LCS[i-1,j])&x_i\ne y_j\end{cases}}$$
+填表时用 $b[i,j]$ 记录方向（$\nwarrow$/$\uparrow$/$\leftarrow$）以回溯构造 LCS。时间 $O(mn)$，空间 $O(mn)$。
+
+\section{五、最优二叉搜索树}
+\key{问题}：$n$ 个 key 搜索概率 $P$，空隙（搜索不成功）概率 $Q$，构造平均搜索长度最小的二叉搜索树。
+例：key $=\{10,20,30\}$，$P=\{0.5,0.1,0.05\}$，$Q=\{0.15,0.1,0.05,0.05\}$。
+
+\key{状态}：$c(i,j)$ 表示第 $i+1$ 到 $j$ 个 key 构造的最优二叉树代价，$c(0,n)$ 为答案。$w(i,j)$ 为权值和：
+$$w(i,j)=(q_i+\cdots+q_j)+(p_{i+1}+\cdots+p_j),\qquad w(i,j)=w(i,j-1)+p_j+q_j$$
+
+\key{以 $k$ 为根的代价}：根代价 $p_k$ + 左子树代价 $c(i,k-1)$ + 左子树加一层 $w(i,k-1)$ + 右子树代价 $c(k,j)$ + 右子树加一层 $w(k,j)$，化简为 $w(i,j)+c(i,k-1)+c(k,j)$。
+
+$$\recurrence{c(i,j)=w(i,j)+\min_{i<k\le j}\{c(i,k-1)+c(k,j)\}}$$
+
+\key{示例}：单 key 时 $c(0,1)=0.75,c(1,2)=0.25,c(2,3)=0.15$；两 key 时 $c(0,2)=1.15$（取 10 为根），$c(1,3)=0.5$（取 20 为根）；三 key 时 $c(0,3)=1.5$（取 10 为根，$w+c(1,3)$）。
+
+\key{复杂度}：时间 $O(n^3)$，空间 $O(n^2)$。
+
+\section{六、流水作业调度（Johnson）}
+\key{问题}：$n$ 个作业在 $M_1,M_2$ 两台机器上流水加工，作业 $i$ 在 $M_1$ 需 $a_i$、$M_2$ 需 $b_i$，求最短完成时间的加工顺序。
+
+\key{性质}：存在最优调度使 $M_1$ 加工无间断（总时间 $\sum a_i$），且两机加工次序完全相同。
+
+\key{状态}：$T(S,t)$ 表示 $M_1$ 开始加工 $S$ 时 $M_2$ 还需等 $t$ 才可用，完成 $S$ 的最短时间。
+$$T(S,t)=\min_{i\in S}\{a_i+T(S-\{i\},\,b_i+\max\{t-a_i,0\})\}$$
+$\max\{t-a_i,0\}$ 是因为作业 $i$ 在 $M_2$ 须 $\max\{t,a_i\}$ 后才能加工。
+
+\key{困难}：$N$ 的每个非空子集都计算一次共 $2^n-1$ 次，指数级。
+
+\key{Johnson 不等式}：作业 $i,j$ 满足 $\min\{b_i,a_j\}\ge\min\{b_j,a_i\}$ 时 $i$ 应排在 $j$ 前（交换不更优）。
+
+\key{计算规则}：
+\begin{itemize}
+\item 当 $\min\{a_1..a_n,b_1..b_n\}=a_i$ 时，将作业 $i$ 安排在最前面；
+\item 当最小值 $=b_j$ 时，将作业 $j$ 安排在最后面；
+\item 重复直至排完。
+\end{itemize}
+\key{示例}：$a=(5,12,4,8),b=(6,2,14,7)$。最小 $b_2=2$ 把作业 2 放最后；最小 $a_3=4$ 把作业 3 放最前；再 $a_1=5$ 放前，$b_4=7$ 放后。调度结果：$3,1,4,2$。
+
+\section{七、0/1 背包问题}
+\key{问题}：物品 $i$ 重量 $w_i$、价值 $v_i$，背包容量 $C$，物品只能整取或不取，求最大总价值。
+$$\max\sum_{i=1}^{n}v_i x_i,\qquad \sum_{i=1}^{n}w_i x_i\le C,\qquad x_i\in\{0,1\}$$
+
+\key{最优子结构}：若 $(x_1,\ldots,x_n)$ 最优，则 $(x_2,\ldots,x_n)$ 是容量 $C-w_1x_1$、物品 $2..n$ 子问题的最优解。
+
+\key{状态}：$m(i,j)$ 为容量 $j$、可选物品 $i..n$ 的最优值。
+$$\recurrence{m(i,j)=\begin{cases}m(i+1,j)&0\le j<w_i\\\max\{m(i+1,j),\,m(i+1,j-w_i)+v_i\}&j\ge w_i\end{cases}}$$
+边界：$m(n,j)=0$（$j<w_n$），$m(n,j)=v_n$（$j\ge w_n$）。
+
+\key{构造最优解}：若 $m(1,C)=m(2,C)$ 则 $x_1=0$，否则 $x_1=1$ 并由 $m(2,C-w_1)$ 继续。
+
+\section{八、经典习题}
+\key{（1）数字间加 $K$ 个乘号}：$N$ 个 1-9 数字，加 $K$ 个乘号、$N-K-1$ 个加号使结果最大。等价于切成 $K+1$ 段，段内加、段间乘。$dp[i][j]$ 为前 $i$ 个数字放 $j$ 个乘号的最大乘积：
+$$dp[i][j]=\max_{0\le k<i}\Big\{dp[k][j-1]\cdot\sum_{t=k+1}^{i}a_t\Big\}$$
+$dp[i][0]=\sum_{t=1}^i a_t$，答案 $dp[N][K]$，$O(KN^2)$。例：$1..5,K=2$ 得 $(1+2+3)*4*5=120$。
+
+\key{（2）子序列划分（段和 $\le B$，最小化各段最大值之和）}：$dp[i]$ 为前 $i$ 个数最优值：
+$$dp[i]=\min_{j\le i,\ \sum_{t=j}^{i}a_t\le B}\Big\{dp[j-1]+\max_{j\le t\le i}a_t\Big\}$$
+$dp[0]=0$，$O(N^2)$。例：$(2,2,2,8,1,8,2,1),B=17$ 划分为 $(2,2,2),(8,1,8),(2,1)$，最大值和 $2+8+2=12$。
+
+\key{（3）树着色}：相邻结点不能同黑（可同白），求最多黑色结点。树形 DP：$f(u,1)$ 为 $u$ 着黑时子树最大黑点数，$f(u,1)=1+\sum_v f(v,0)$，$f(u,0)=\sum_v\max(f(v,0),f(v,1))$。
+
+\key{（4）分词}：最大化各词汇质量和。$dp[i]$ 为前 $i$ 字符最大质量和，$dp[i]=\max_{0\le j<i}\{dp[j]+\text{quality}(y_{j+1..i})\}$，$O(n^2)$。
+
+\key{（5）带权活动选择}：按结束时间排序，$p(i)$ 为兼容前驱（$f_{p(i)}\le s_i$ 的最大下标，二分求）。$dp[i]=\max\{dp[i-1],v_i+dp[p(i)]\}$，$O(n\log n)$。
+
+\key{（6）受限最短路径}：顶点过路费 $r(v)$，初始 $R$ 元。状态 $(v,\text{剩余钱})$ 跑最短路，剩余钱 $\ge r(v)$ 才能经过 $v$。
+
+\key{（7）恰好装满背包}：$dp[i][w]$ 为前 $i$ 物品恰好容量 $w$ 的最大价值，$dp[0][0]=0$ 其余 $-\infty$，倒序枚举容量保持 0/1，答案 $dp[n][C]$。一维写法：初始化 $dp[0]=0$、$dp[1..C]=-\infty$，外层 $i=1..n$，内层 $w=C\text{ down to }s_i$，若 $dp[w-s_i]\ne-\infty$ 则 $dp[w]=\max(dp[w],dp[w-s_i]+v_i)$（正序会退化为完全背包，全设 0 会退化为「不超过 $C$」）。
+
+\key{（8）最大子数组}：分治 $O(n\log n)$，或 DP $f(i)=\max(a_i,f(i-1)+a_i)$ 得 $O(n)$。例 $[0,-2,3,5,-1,2]$ 返回 9。
+
+\key{（9）最长非降子序列}：$dp[i]=1+\max_{j<i,A[j]\le A[i]}dp[j]$，$O(n^2)$；或贪心 + 二分 $O(n\log n)$（非降用 \texttt{bisect\_right}）。维护 $d[k]$ 为长 $k+1$ 非降子序列最小结尾值，遍历 $x$ 找首个 $>x$ 位置替换（无则追加），答案 $\text{len}(d)$；严格上升改用 \texttt{bisect\_left}。
+
+\end{multicols*}
+\end{document}

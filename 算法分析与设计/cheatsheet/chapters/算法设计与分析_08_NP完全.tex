@@ -1,0 +1,164 @@
+\documentclass[8pt,landscape,a3paper]{extarticle}
+\usepackage[margin=6mm,top=8mm,bottom=6mm]{geometry}
+\usepackage{multicol}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{fontspec}
+\usepackage{xeCJK}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+\usepackage{tcolorbox}
+\usepackage{titlesec}
+\usepackage{listings}
+\usepackage{graphicx}
+\graphicspath{{imgs/}{../imgs/}}
+
+\setCJKmainfont{Songti SC}
+\setCJKsansfont{STHeiti}
+\setmainfont{Times New Roman}
+\setsansfont{Helvetica}
+\setmonofont{Menlo}
+
+\definecolor{seublue}{RGB}{0,51,102}
+\definecolor{seugold}{RGB}{180,140,0}
+\definecolor{lightblue}{RGB}{240,245,250}
+\definecolor{codegray}{RGB}{248,248,248}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\sffamily\bfseries 算法设计与分析 — \chaptertitle\ Cheat Sheet}
+\fancyhead[R]{\small\sffamily 东南大学计算机学院}
+\fancyfoot[C]{\small\sffamily 第 \thepage\ 页}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0pt}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0pt}
+\setlength{\columnsep}{4mm}
+\setlength{\columnseprule}{0.2pt}
+\setlength{\abovedisplayskip}{2pt}
+\setlength{\belowdisplayskip}{2pt}
+\setlength{\abovedisplayshortskip}{1pt}
+\setlength{\belowdisplayshortskip}{1pt}
+\setlist{nosep,leftmargin=*,topsep=0pt,partopsep=0pt,parsep=0pt,itemsep=0.5pt}
+
+\titleformat{\section}{\sffamily\bfseries\large\color{seublue}}{}{0pt}{}[\vspace{-2pt}\rule{\linewidth}{0.6pt}]
+\titlespacing*{\section}{0pt}{4pt}{2pt}
+\titleformat{\subsection}{\sffamily\bfseries\normalsize\color{seublue}}{}{0pt}{}
+\titlespacing*{\subsection}{0pt}{3pt}{1pt}
+\titleformat{\subsubsection}{\sffamily\bfseries\small\color{seublue}}{}{0pt}{}
+\titlespacing*{\subsubsection}{0pt}{2pt}{1pt}
+
+\newcommand{\key}[1]{\textbf{\color{seublue}#1}}
+\newcommand{\complexity}[1]{\textcolor{seugold}{\textbf{#1}}}
+\newcommand{\recurrence}[1]{\boxed{#1}}
+\newcommand{\cheatimg}[2][0.60\linewidth]{%
+  \par\smallskip\noindent\makebox[\linewidth][c]{\includegraphics[width=#1,height=22mm,keepaspectratio]{#2}}\par\smallskip
+}
+\newcommand{\cheatimgpair}[2]{%
+  \par\smallskip\noindent\makebox[\linewidth][c]{%
+    \includegraphics[width=0.47\linewidth,height=20mm,keepaspectratio]{#1}\hspace{2mm}%
+    \includegraphics[width=0.47\linewidth,height=20mm,keepaspectratio]{#2}%
+  }\par\smallskip
+}
+
+\lstdefinestyle{pseudo}{
+  basicstyle=\ttfamily\scriptsize,
+  backgroundcolor=\color{codegray},
+  frame=single,framerule=0.3pt,rulecolor=\color{seublue},
+  xleftmargin=2pt,xrightmargin=2pt,
+  aboveskip=2pt,belowskip=2pt,
+  breaklines=true,columns=fullflexible,
+  morekeywords={if,then,else,return,for,to,do,while,repeat,until,and,or,not}
+}
+
+\begin{document}
+\small
+\begin{multicols*}{4}
+
+\newcommand{\chaptertitle}{NP 完全问题}
+
+\section{一、P 与 NP}
+\key{P 问题（Polynomial）}：多项式时间可解的问题。多项式时间 $O(n),O(\log n),O(n^c)$；非多项式时间 $O(2^n),O(n!)$。
+
+\key{NP 问题（Non-Deterministic Polynomial）}：多项式时间可验证一个解的问题。\key{所有 NP 问题都是判定问题}，回答 yes/no。
+
+\key{例：3CNF-SAT}：$n$ 个布尔变元，子句是 3 个文字（变元或其非）的析取，$m$ 个子句的合取。问合取范式可否为真？给定一组赋值，$O(n)$ 可判定，故属 NP。
+
+\key{例：$k$ 团}：图 $G$ 是否有 $k$ 团（$k$ 个两两有边的顶点集）？任取 $k$ 顶点验证两两有边 $O(n^2)$，属 NP。
+
+\key{例：Hamilton 路径}：是否存在经过所有顶点恰好一次的路径？给定顶点排列依次验证相邻有边 $O(n)$，属 NP。
+
+\key{最优化与判定对应}：最大团 $\leftrightarrow$ 是否有 $k$ 团。若判定问题多项式可解，可二分搜索找最优 $k$；反之解了最优化也就解了判定。
+
+\section{二、NP 完全问题}
+\key{定义}：问题 $A$ 是 NP 完全（NP-C）当：
+\begin{enumerate}
+\item $A\in$ NP（多项式时间可验证解）；
+\item 任意 $B\in$ NP 都有 $B\le_p A$（任意 NP 问题都可多项式时间归约到 $A$）。
+\end{enumerate}
+
+\key{意义}：
+\begin{itemize}
+\item 若某 NP-C 问题多项式可解，则所有 NP 问题均可多项式求解，从而 $P=NP$；
+\item 若证明某 NP 问题不存在多项式算法（即 $P\ne NP$），则所有 NP-C 问题都无多项式算法，NP-C $\cap P=\varnothing$。
+\end{itemize}
+故 NP-C 是 NP 中「最难的」。$P\ne NP$ 尚未证明，普遍认为 $P\ne NP$。
+\cheatimg[0.52\linewidth]{image-20261129160315681.jpg}
+
+\key{证明 $A$ 是 NP-C 两步}：
+\begin{enumerate}
+\item 证 $A$ 是 NP 问题（多项式时间可验证解）；
+\item 从已知 NP-C 问题 $A'$ 多项式时间归约到 $A$ 的一个实例 $A''$，证明 $A'$ 有解当且仅当 $A''$ 有解。
+\end{enumerate}
+
+\key{第一个 NP-C 问题}：CNF-SAT（Cook 定理，用非确定图灵机证明）。归约链：SAT $\to$ 3-SAT $\to$ 3-Dimensional Matching / Partition / Vertex Cover / Hamilton / Clique。
+
+\section{三、3CNF-SAT 是 NP 完全}
+\key{归约}：CNF-SAT $\le_p$ 3CNF-SAT。对每个子句按文字个数变换：
+\begin{itemize}
+\item $|C_i|=1$（$C_i=x_{i1}$）：加 2 个变元 $y_{i1},y_{i2}$，变为 4 个子句 $(x_{i1}\lor y_{i1}\lor y_{i2})\land(x_{i1}\lor y_{i1}\lor\bar y_{i2})\land(x_{i1}\lor\bar y_{i1}\lor y_{i2})\land(x_{i1}\lor\bar y_{i1}\lor\bar y_{i2})$；
+\item $|C_i|=2$：加 1 个变元 $y_{i1}$，变为 $(x_{i1}\lor x_{i2}\lor y_{i1})\land(x_{i1}\lor x_{i2}\lor\bar y_{i1})$；
+\item $|C_i|=3$：$C_i'=C_i$；
+\item $|C_i|>3$：加 $|C_i|-3$ 个变元，链式拆分 $(x_{i1}\lor x_{i2}\lor y_{i1})\land(\bar y_{i1}\lor x_{i3}\lor y_{i2})\land\cdots\land(\bar y_{i(|C_i|-3)}\lor x_{i(|C_i|-1)}\lor x_{i|C_i|})$。
+\end{itemize}
+\key{充要性}：原式可满足 $\iff$ 构造的 3CNF 可满足（新增变元可适当取值使等价）。
+
+\section{四、$k$ 团是 NP 完全}
+\key{归约}：3CNF-SAT $\le_p$ $k$ 团。构造：每个文字对应一个顶点；两顶点间有边当且仅当（1）文字不属同一子句，（2）文字不互补。令 $k=m$（子句数）。
+
+\key{必要性}：表达式可满足，每子句至少一个文字为 1，各取一个为 1 的文字对应顶点，它们来自不同子句且不互补，故两两有边，构成 $k$ 团。
+
+\key{充分性}：$k$ 团中顶点两两有边，同子句顶点无边，故 $k$ 点恰来自 $k$ 个不同子句。对顶点文字赋值（$x_i$ 赋 1、$\bar x_i$ 赋 0），因 $x_i$ 与 $\bar x_i$ 无边不会同时出现，赋值合法使表达式为 1。
+
+\section{五、顶点覆盖是 NP 完全}
+\key{顶点覆盖}：大小为 $k$ 的顶点集，使每条边至少一端点在其中。
+
+\key{归约}：3CNF-SAT $\le_p$ 顶点覆盖。构造：
+\begin{itemize}
+\item $n$ 个变元对应 $2n$ 个顶点（$x_i$ 与 $\bar x_i$），两者间有边；
+\item $m$ 个子句对应 $3m$ 个顶点，子句内 3 文字两两有边（构成 3 团）；
+\item 子句内文字与变元对应顶点间有边；
+\item 令 $k=n+2m$。
+\end{itemize}
+
+\key{必要性}：表达式可满足。变元顶点按赋值选 $n$ 个（$x_i=1$ 选 $x_i$，否则选 $\bar x_i$）；每子句至少一文字为 1，其与变元顶点的边已被覆盖，选剩下 2 个顶点共 $2m$ 个。合计 $n+2m$ 构成覆盖。
+
+\key{充分性}：有 $n+2m$ 覆盖。变元 $2n$ 顶点的 $n$ 条边至少需 $n$ 个顶点覆盖；$m$ 个 3 团至少需 $2m$ 个。故恰在变元选 $n$ 个（每边一个）、子句选 $2m$ 个（每句 2 个）。子句中不选的那个顶点与变元顶点的边须被变元侧覆盖，据此对变元赋值使表达式为真。
+
+\section{六、子集和是 NP 完全}
+\key{子集和}：数集 $A=\{a_1..a_n\}$ 与目标 $B$，是否有子集和为 $B$？例 $A=\{2,5,3,6,8,9,11\},B=13$，$A'=\{2,3,8\}$。
+
+\key{归约}：3CNF-SAT $\le_p$ 子集和。构造 $2(n+m)+1$ 个十进制数（每个 $n+m$ 位）：
+\begin{itemize}
+\item 前 $2n$ 个：$x_i$ 与 $\bar x_i$ 第 $i$ 位为 1；若出现在第 $j$ 个子句，第 $n+j$ 位为 1，其余 0；
+\item 中间 $2m$ 个：$g_j$ 与 $h_j$ 第 $n+j$ 位为 1；
+\item 目标 $B$：前 $n$ 位全 1、后 $m$ 位全 3（$1\ldots13\ldots3$）。
+\end{itemize}
+
+\key{必要性}：表达式可满足。$x_i$ 为真则把数 $x_i$ 放入子集，为假则放 $\bar x_i$。前 $n$ 位每位和为 1；第 $n+j$ 位和可能为 1/2/3，为 1 则 $g_j,h_j$ 都加入，为 2 则任加一个，为 3 则都不加，使后 $m$ 位每位和为 3。
+
+\key{充分性}：若干数和恰为 $1\ldots13\ldots3$。所有数加和每位最多 5 不进位。前 $n$ 位每位为 1 说明 $x_i,\bar x_i$ 恰取一个，据此赋值。后 $m$ 位每位为 3，即使 $g_j,h_j$ 都选也只贡献 2，必还有某 $x_i$ 或 $\bar x_i$ 在该子句为 1，故每子句可满足。
+
+\end{multicols*}
+\end{document}

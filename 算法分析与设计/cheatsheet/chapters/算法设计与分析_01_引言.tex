@@ -1,0 +1,109 @@
+\documentclass[8pt,landscape,a3paper]{extarticle}
+\usepackage[margin=6mm,top=8mm,bottom=6mm]{geometry}
+\usepackage{multicol}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{fontspec}
+\usepackage{xeCJK}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+\usepackage{tcolorbox}
+\usepackage{titlesec}
+\usepackage{listings}
+
+\setCJKmainfont{Songti SC}
+\setCJKsansfont{STHeiti}
+\setmainfont{Times New Roman}
+\setsansfont{Helvetica}
+\setmonofont{Menlo}
+
+\definecolor{seublue}{RGB}{0,51,102}
+\definecolor{seugold}{RGB}{180,140,0}
+\definecolor{lightblue}{RGB}{240,245,250}
+\definecolor{codegray}{RGB}{248,248,248}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\sffamily\bfseries 算法设计与分析 — \chaptertitle\ Cheat Sheet}
+\fancyhead[R]{\small\sffamily 东南大学计算机学院}
+\fancyfoot[C]{\small\sffamily 第 \thepage\ 页}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0pt}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0pt}
+\setlength{\columnsep}{4mm}
+\setlength{\columnseprule}{0.2pt}
+\setlength{\abovedisplayskip}{2pt}
+\setlength{\belowdisplayskip}{2pt}
+\setlength{\abovedisplayshortskip}{1pt}
+\setlength{\belowdisplayshortskip}{1pt}
+\setlist{nosep,leftmargin=*,topsep=0pt,partopsep=0pt,parsep=0pt,itemsep=0.5pt}
+
+\titleformat{\section}{\sffamily\bfseries\large\color{seublue}}{}{0pt}{}[\vspace{-2pt}\rule{\linewidth}{0.6pt}]
+\titlespacing*{\section}{0pt}{4pt}{2pt}
+\titleformat{\subsection}{\sffamily\bfseries\normalsize\color{seublue}}{}{0pt}{}
+\titlespacing*{\subsection}{0pt}{3pt}{1pt}
+\titleformat{\subsubsection}{\sffamily\bfseries\small\color{seublue}}{}{0pt}{}
+\titlespacing*{\subsubsection}{0pt}{2pt}{1pt}
+
+\newcommand{\key}[1]{\textbf{\color{seublue}#1}}
+\newcommand{\complexity}[1]{\textcolor{seugold}{\textbf{#1}}}
+\newcommand{\recurrence}[1]{\boxed{#1}}
+
+\lstdefinestyle{pseudo}{
+  basicstyle=\ttfamily\scriptsize,
+  backgroundcolor=\color{codegray},
+  frame=single,framerule=0.3pt,rulecolor=\color{seublue},
+  xleftmargin=2pt,xrightmargin=2pt,
+  aboveskip=2pt,belowskip=2pt,
+  breaklines=true,columns=fullflexible,
+  morekeywords={if,then,else,return,for,to,do,while,repeat,until,and,or,not}
+}
+
+\begin{document}
+\small
+\begin{multicols*}{4}
+\newcommand{\chaptertitle}{引言}
+
+\section{一、算法的正确性分析}
+\key{正确算法}：对于每一个输入都最终停止，且产生正确的输出。
+
+\key{不正确算法}：在某个输入上不停止；或对所有输入都停止但对某输入产生不正确结果。
+
+\key{近似算法}：对所有输入都停止，产生近似正确的解或产生不多的不正确解。
+
+\key{注意}：调试程序 $\ne$ 程序正确性证明。程序调试只能证明程序有错，不能证明程序无错误！
+
+\section{二、算法好坏的衡量尺度}
+\key{为何需要客观标准}：不同机器之间无法直接比较计算时间，需要独立于具体计算机的衡量标准——问题规模、基本运算、计算量函数。
+
+\key{问题规模}：一个或多个整数，作为输入数据量的测度。如数组长度（在数组中找 $X$）、矩阵最大维数（矩阵相乘）、图的顶点数与边数。通常用 $n$ 表示，也可多参数 $T(n,m)$。
+
+\key{基本运算}：解决给定问题时占支配地位的运算。
+\begin{itemize}
+\item 表中寻找元素 $x$：$x$ 与表中项的比较；
+\item 两实矩阵乘法 $C=AB$：实数乘法（及加法），$c_{ij}=\sum_k a_{ik}b_{kj}$；
+\item 数组排序：两数据项的比较。
+\end{itemize}
+讨论算法优劣时只讨论基本运算执行次数，其它运算可忽略。
+
+\key{时间复杂度}：基本运算（原子操作）执行次数。\key{空间复杂度}：需要的存储空间大小。
+
+\key{计算量函数}：用输入规模的函数表示基本运算量，称时间复杂性（度），记 $T(n)$ 或 $T(n,m)$。如 $T(n)=5n$、$3n\log n$、$4n^3$、$2^n$、$T(n,m)=2(n+m)$。
+
+\section{三、最坏与平均情况时间复杂性}
+\key{最坏情况}：规模为 $n$ 的所有输入中，基本运算执行次数最多的时间复杂性。
+\begin{itemize}
+\item 顺序查找：最坏 $O(n)$；
+\item 二分查找：最坏 $O(\log n)$。
+\end{itemize}
+
+\key{平均情况}：规模为 $n$ 的所有输入的时间复杂度平均值（一般假设每种输入等概率出现）。
+\begin{itemize}
+\item 顺序查找：平均仍 $O(n)$；
+\item 二分查找：平均仍 $O(\log n)$。
+\end{itemize}
+
+\end{multicols*}
+\end{document}

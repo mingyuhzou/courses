@@ -1,0 +1,1517 @@
+\documentclass[8pt,landscape,a3paper]{extarticle}
+\usepackage[margin=6mm,top=8mm,bottom=6mm]{geometry}
+\usepackage{multicol}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{fontspec}
+\usepackage{xeCJK}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+\usepackage{tcolorbox}
+\usepackage{titlesec}
+\usepackage{listings}
+\usepackage{graphicx}
+\graphicspath{{imgs/}{../imgs/}}
+
+\setCJKmainfont{Songti SC}
+\setCJKsansfont{STHeiti}
+\setmainfont{Times New Roman}
+\setsansfont{Helvetica}
+\setmonofont{Menlo}
+
+\definecolor{seublue}{RGB}{0,51,102}
+\definecolor{seugold}{RGB}{180,140,0}
+\definecolor{lightblue}{RGB}{240,245,250}
+\definecolor{codegray}{RGB}{248,248,248}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\sffamily\bfseries 算法设计与分析 — 全章节 Cheat Sheet}
+\fancyhead[R]{\small\sffamily 东南大学计算机学院}
+\fancyfoot[C]{\small\sffamily 第 \thepage\ 页}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0pt}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0pt}
+\setlength{\columnsep}{4mm}
+\setlength{\columnseprule}{0.2pt}
+\setlength{\abovedisplayskip}{2pt}
+\setlength{\belowdisplayskip}{2pt}
+\setlength{\abovedisplayshortskip}{1pt}
+\setlength{\belowdisplayshortskip}{1pt}
+\setlist{nosep,leftmargin=*,topsep=0pt,partopsep=0pt,parsep=0pt,itemsep=0.5pt}
+
+\titleformat{\section}{\sffamily\bfseries\large\color{seublue}}{}{0pt}{}[\vspace{-2pt}\rule{\linewidth}{0.6pt}]
+\titlespacing*{\section}{0pt}{4pt}{2pt}
+\titleformat{\subsection}{\sffamily\bfseries\normalsize\color{seublue}}{}{0pt}{}
+\titlespacing*{\subsection}{0pt}{3pt}{1pt}
+\titleformat{\subsubsection}{\sffamily\bfseries\small\color{seublue}}{}{0pt}{}
+\titlespacing*{\subsubsection}{0pt}{2pt}{1pt}
+
+\newcommand{\key}[1]{\textbf{\color{seublue}#1}}
+\newcommand{\complexity}[1]{\textcolor{seugold}{\textbf{#1}}}
+\newcommand{\recurrence}[1]{\boxed{#1}}
+\newcommand{\cheatimg}[2][0.60\linewidth]{%
+  \par\smallskip\noindent\makebox[\linewidth][c]{\includegraphics[width=#1,height=22mm,keepaspectratio]{#2}}\par\smallskip
+}
+\newcommand{\cheatimgpair}[2]{%
+  \par\smallskip\noindent\makebox[\linewidth][c]{%
+    \includegraphics[width=0.47\linewidth,height=20mm,keepaspectratio]{#1}\hspace{2mm}%
+    \includegraphics[width=0.47\linewidth,height=20mm,keepaspectratio]{#2}%
+  }\par\smallskip
+}
+
+\lstdefinestyle{pseudo}{
+  basicstyle=\ttfamily\scriptsize,
+  backgroundcolor=\color{codegray},
+  frame=single,framerule=0.3pt,rulecolor=\color{seublue},
+  xleftmargin=2pt,xrightmargin=2pt,
+  aboveskip=2pt,belowskip=2pt,
+  breaklines=true,columns=fullflexible,
+  morekeywords={if,then,else,return,for,to,do,while,repeat,until,and,or,not}
+}
+
+\begin{document}
+\small
+\begin{multicols*}{4}
+
+\section*{第 1 章　引言}
+\section{一、算法的正确性分析}
+\key{正确算法}：对于每一个输入都最终停止，且产生正确的输出。
+
+\key{不正确算法}：在某个输入上不停止；或对所有输入都停止但对某输入产生不正确结果。
+
+\key{近似算法}：对所有输入都停止，产生近似正确的解或产生不多的不正确解。
+
+\key{注意}：调试程序 $\ne$ 程序正确性证明。程序调试只能证明程序有错，不能证明程序无错误！
+
+\section{二、算法好坏的衡量尺度}
+\key{为何需要客观标准}：不同机器之间无法直接比较计算时间，需要独立于具体计算机的衡量标准——问题规模、基本运算、计算量函数。
+
+\key{问题规模}：一个或多个整数，作为输入数据量的测度。如数组长度（在数组中找 $X$）、矩阵最大维数（矩阵相乘）、图的顶点数与边数。通常用 $n$ 表示，也可多参数 $T(n,m)$。
+
+\key{基本运算}：解决给定问题时占支配地位的运算。
+\begin{itemize}
+\item 表中寻找元素 $x$：$x$ 与表中项的比较；
+\item 两实矩阵乘法 $C=AB$：实数乘法（及加法），$c_{ij}=\sum_k a_{ik}b_{kj}$；
+\item 数组排序：两数据项的比较。
+\end{itemize}
+讨论算法优劣时只讨论基本运算执行次数，其它运算可忽略。
+
+\key{时间复杂度}：基本运算（原子操作）执行次数。\key{空间复杂度}：需要的存储空间大小。
+
+\key{计算量函数}：用输入规模的函数表示基本运算量，称时间复杂性（度），记 $T(n)$ 或 $T(n,m)$。如 $T(n)=5n$、$3n\log n$、$4n^3$、$2^n$、$T(n,m)=2(n+m)$。
+
+\section{三、最坏与平均情况时间复杂性}
+\key{最坏情况}：规模为 $n$ 的所有输入中，基本运算执行次数最多的时间复杂性。
+\begin{itemize}
+\item 顺序查找：最坏 $O(n)$；
+\item 二分查找：最坏 $O(\log n)$。
+\end{itemize}
+
+\key{平均情况}：规模为 $n$ 的所有输入的时间复杂度平均值（一般假设每种输入等概率出现）。
+\begin{itemize}
+\item 顺序查找：平均仍 $O(n)$；
+\item 二分查找：平均仍 $O(\log n)$。
+\end{itemize}
+
+\section*{第 2 章　数学基础}
+\section{一、记号}
+$\lfloor x\rfloor$：小于等于 $x$ 的最大整数；$\lceil x\rceil$：大于等于 $x$ 的最小整数。
+$$\lfloor x\rfloor-1<x\le\lfloor x\rfloor\le x\le\lceil x\rceil<x+1$$
+$\log n=\log_2 n$，$\lg n=\log_2 n$，$\ln n=\log_e n$。
+
+\section{二、复杂性函数的阶（渐近记号）}
+\key{渐近复杂性}：输入规模趋于极限（相当大）时的复杂性。
+
+\key{$O$（上界）}：$T(n)=O(f(n))$ 若存在 $c>0$ 与 $n_0\ge1$，使 $n\ge n_0$ 时 $T(n)\le c\,f(n)$。不可能比 $c\,f(n)$ 更大。
+例：$T(n)=3n^3+2n^2$，取 $c=5,n_0=1,f(n)=n^3$，则 $3n^3+2n^2\le5n^3$，故 $T(n)=O(n^3)$。
+
+\key{$\Omega$（下界）}：$T(n)=\Omega(f(n))$ 若存在 $c>0$ 与 $n_0\ge1$，使 $n\ge n_0$ 时 $T(n)\ge c\,f(n)$。
+例：取 $c=3$，$3n^3+2n^2\ge3n^3$，故 $T(n)=\Omega(n^3)$。
+
+\key{$\Theta$（确界）}：同时满足 $O$ 与 $\Omega$，即存在 $c_1,c_2>0$ 使 $c_2 f(n)\le T(n)\le c_1 f(n)$。
+例：$c_1=5,c_2=3$，故 $T(n)=\Theta(n^3)$。
+
+\key{多项式 vs 指数}：每秒 $10^9$ 次基本运算，$n=60$ 时：
+\begin{center}\scriptsize
+\begin{tabular}{lcccccc}
+\hline
+复杂度 & $n$ & $n^2$ & $n^3$ & $n^5$ & $2^n$ & $3^n$\\
+运算时 & $6{\times}10^{-8}$s & $3.6{\times}10^{-6}$s & $2.16{\times}10^{-4}$s & 0.013min & 3.66世纪 & $1.3{\times}10^{13}$世纪\\
+\hline
+\end{tabular}
+\end{center}
+结论：多项式时间算法互相虽有差距但一般可接受；指数量级算法对较大 $n$ 无实用价值。
+
+\section{三、和的估计与界限}
+\key{直接求和}：
+$$\sum_{k=1}^{n}k\le\sum_{k=1}^{n}n\le n^2,\qquad \sum_{k=1}^{n}a_k\le n\max_{1\le k\le n}\{a_k\}$$
+
+\key{等比压缩}：若对所有 $k\ge0$ 有 $a_{k+1}/a_k\le r<1$，则 $a_k\le a_0 r^k$，故
+$$\sum_{k=1}^{n}a_k\le a_0\sum_{k=1}^{n}r^k\le\frac{a_0}{1-r}$$
+
+\key{例1}：求 $\sum_{k=1}^{\infty}k/3^k$ 上界。$\frac{k+1}{3^{k+1}}\Big/\frac{k}{3^k}=\frac13\frac{k+1}{k}\le\frac23$，故
+$$\sum_{k=1}^{\infty}\frac{k}{3^k}\le\sum_{k=1}^{\infty}\frac13\Big(\frac23\Big)^{k-1}=\frac13\cdot\frac{1}{1-2/3}=1$$
+
+\key{例2}：求 $\sum_{k=0}^{\infty}k^2/2^k$ 上界。$k\ge3$ 时 $\frac{(k+1)^2}{2^{k+1}}\Big/\frac{k^2}{2^k}=\frac12\frac{(k+1)^2}{k^2}\le\frac89$，故
+$$\sum_{k=0}^{\infty}\frac{k^2}{2^k}\le\sum_{k=0}^{2}\frac{k^2}{2^k}+\sum_{k=3}^{\infty}\frac98\Big(\frac89\Big)^{k-3}=O(1)$$
+
+\key{求和转积分}：$\log n!=\sum_{i=1}^{n}\log i$。
+$$\int_1^n\log x\,dx<\log n!<\int_1^{n+1}\log x\,dx$$
+由 $\int_1^n\ln x\,dx=n\ln n-n+1$ 得 $\log n!>(n\ln n-n+1)\log e$，故 $\log n!=\Omega(n\log n)$；同理上界给出 $\log n!=O(n\log n)$，故 $\recurrence{\log n!=\Theta(n\log n)}$。
+
+\key{积分夹逼}：$f(x)$ 单调递增时
+$$\int_{m-1}^{n}f(x)dx\le\sum_{k=m}^{n}f(k)\le\int_{m}^{n+1}f(x)dx$$
+$f(x)$ 单调递减时
+$$\int_{m}^{n+1}f(x)dx\le\sum_{k=m}^{n}f(k)\le\int_{m-1}^{n}f(x)dx$$
+例（调和级数）：$\sum_{i=1}^{n}\frac1i<1+\int_1^n\frac{dx}{x}=1+\ln n$，且 $\sum_{i=1}^{n}\frac1i>\int_1^{n+1}\frac{dx}{x}=\ln(n+1)$。
+
+\section{四、递归方程求解}
+\subsection{逐层展开}
+例：$T(n)=n+3T(n/4)$。
+$$T(n)=n+3\Big(\frac n4+3T\Big(\frac n{16}\Big)\Big)=n+\frac{3n}{4}+\frac{3^2n}{4^2}+\cdots+3^kT\Big(\frac n{4^k}\Big)$$
+深度 $k=\log_4 n$，最底层 $3^k=3^{\log_4 n}=n^{\log_4 3}$ 个。
+$$T(n)=\sum_{i=0}^{\log_4 n-1}\frac{3^i n}{4^i}+\Theta(n^{\log_4 3})\le4n+\Theta(n^{\log_4 3})=\Theta(n)$$
+
+\subsection{变量替换}
+例：$T(n)=2T(\sqrt n)+\log n$。令 $m=\log n$，则 $n=2^m$，$T(2^m)=2T(2^{m/2})+m$。令 $S(m)=T(2^m)$，则 $S(m)=2S(m/2)+m$，显然 $S(m)=\Theta(m\log m)$，故
+$$\recurrence{T(n)=\Theta(\log n\cdot\log\log n)}$$
+
+\subsection{Master 定理}
+求解 $T(n)=aT(n/b)+f(n)$，$a\ge1,b>1$ 常数，$f(n)$ 正函数。比较 $f(n)$ 与 $n^{\log_b a}$：
+\begin{enumerate}
+\item $f(n)=O(n^{\log_b a-\varepsilon})$（$\varepsilon>0$）$\Rightarrow$ $\recurrence{T(n)=\Theta(n^{\log_b a})}$
+\item $f(n)=\Theta(n^{\log_b a})$ $\Rightarrow$ $\recurrence{T(n)=\Theta(n^{\log_b a}\log n)}$
+\item $f(n)=\Omega(n^{\log_b a+\varepsilon})$ 且 $af(n/b)\le cf(n)$（$c<1$）$\Rightarrow$ $\recurrence{T(n)=\Theta(f(n))}$
+\end{enumerate}
+
+\key{直观}：$n^{\log_b a}$ 更大则 $T(n)=\Theta(n^{\log_b a})$；同阶则多乘 $\log n$；$f(n)$ 更大则 $T(n)=\Theta(f(n))$。\key{注意}：情况 1 要求 $f(n)$ 不仅小于 $n^{\log_b a}$，还要小于 $n^{\log_b a}/n^\varepsilon$；情况 3 要求 $f(n)$ 大于 $n^{\log_b a}\cdot n^\varepsilon$。两者之间的「间隙」Master 定理无能为力。
+
+\key{三种情况直观对比}：
+\cheatimgpair{image-20261122164328961-5866071.jpg}{image-20261122164246030-5866071.jpg}
+\cheatimg[0.58\linewidth]{image-20261122164305136-5866071.jpg}
+
+\key{例1}：$T(n)=9T(n/3)+n$。$a=9,b=3,f(n)=n$，$n^{\log_3 9}=n^2$，$f(n)=n=O(n^{2-\varepsilon})$（$\varepsilon=1$），属情况 1：$T(n)=\Theta(n^2)$。
+
+\key{例2}：$T(n)=T(2n/3)+1$。$a=1,b=3/2,f(n)=1$，$n^{\log_{3/2}1}=n^0=1$，$f(n)=\Theta(1)$，属情况 2：$T(n)=\Theta(\log n)$。
+
+\key{例3}：$T(n)=3T(n/4)+n\log n$。$a=3,b=4$，$n^{\log_4 3}\approx n^{0.793}$，$f(n)=n\log n\ge n=\Omega(n^{\log_4 3+\varepsilon})$（$\varepsilon\approx0.2$），且 $af(n/b)=3\frac n4\log\frac n4\le\frac34 n\log n=cf(n)$（$c=3/4$），属情况 3：$T(n)=\Theta(n\log n)$。
+
+\key{例4（间隙）}：$T(n)=2T(n/2)+n\log n$。$a=2,b=2$，$n^{\log_2 2}=n$，$f(n)=n\log n\ge n$，但 $f(n)/n^{\log_b a}=\log n$，找不到 $\varepsilon$ 使 $\log n$ 与 $n^\varepsilon$ 同阶，落入间隙，Master 定理不适用（实际 $T(n)=\Theta(n\log^2 n)$）。
+
+\subsection{Master 定理证明思路}
+展开：$T(n)=\Theta(n^{\log_b a})+\sum_{i=0}^{k-1}a^i f(n/b^i)$，$n=b^k,k=\log_b n,a^k=n^{\log_b a}$。令 $g(n)=\sum_{i=0}^{k-1}a^i f(n/b^i)$，则 $T(n)=\Theta(n^{\log_b a})+g(n)$。
+\begin{itemize}
+\item 情况 1：$g(n)=O\big(n^{\log_b a-\varepsilon}\sum_{i=0}^{k-1}(b^\varepsilon)^i\big)=O(n^{\log_b a})$；
+\item 情况 2：$g(n)=\Theta\big(n^{\log_b a}\sum_{i=0}^{k-1}1\big)=\Theta(n^{\log_b a}\log n)$；
+\item 情况 3：由 $a^i f(n/b^i)\le c^i f(n)$ 得 $g(n)\le f(n)\sum c^i\le f(n)/(1-c)=\Theta(f(n))$。
+\end{itemize}
+
+\key{练习}：$T(n)=7T(n/7)+n$（$\Theta(n\log n)$）；$T(n)=8T(n/6)+n^{3/2}\log n$；$T(n)=2T(n^{1/3})+1$。
+
+\section*{第 3 章　分治算法}
+\section{一、分治算法原理}
+\key{设计三步}：
+\begin{enumerate}
+\item \key{Divide}：整个问题划分为多个子问题；
+\item \key{Conquer}：递归求解各子问题；
+\item \key{Combine}：合并子问题的解，形成原问题的解。
+\end{enumerate}
+
+\key{递归方程}：
+$$T(n)=aT(n/b)+D(n)+C(n)$$
+其中 $D(n)$ 为划分代价，$C(n)$ 为合并代价，$a$ 个子问题规模各为 $n/b$。当 $n<c$ 时 $T(n)=\Theta(1)$。
+
+\key{主定理}（Master Theorem）：设 $T(n)=aT(n/b)+f(n)$，$a\ge1,b>1$，比较 $f(n)$ 与 $n^{\log_b a}$：
+\begin{enumerate}
+\item $f(n)=O(n^{\log_b a-\varepsilon})$（$\varepsilon>0$）$\Rightarrow$ $\recurrence{T(n)=\Theta(n^{\log_b a})}$
+\item $f(n)=\Theta(n^{\log_b a})$ $\Rightarrow$ $\recurrence{T(n)=\Theta(n^{\log_b a}\log n)}$
+\item $f(n)=\Omega(n^{\log_b a+\varepsilon})$ 且 $af(n/b)\le cf(n)$（$c<1$，充分大 $n$）$\Rightarrow$ $\recurrence{T(n)=\Theta(f(n))}$
+\end{enumerate}
+
+\key{直观理解}：比较「叶子总代价 $n^{\log_b a}$」与「根代价 $f(n)$」谁占主导；相等则各层代价相同，多乘 $\log n$。
+
+\key{平衡原则}：尽量将问题划分为规模相等或相近的子问题。
+\begin{itemize}
+\item 不平衡（$1$ 与 $n-1$）：$T(n)=T(n-1)+(n-1)$，$T(1)=0$
+$$T(n)=(n-1)+(n-2)+\cdots+1=\frac{n(n-1)}{2}=\Theta(n^2)$$
+（如冒泡排序：找最小元再对剩余 $n-1$ 元排序）
+\item 平衡（$\lfloor n/2\rfloor$ 与 $\lceil n/2\rceil$）：
+$$T(n)=T(\lfloor n/2\rfloor)+T(\lceil n/2\rceil)+O(n)\approx2T(n/2)+O(n)=\Theta(n\log n)$$
+（如归并排序）
+\end{itemize}
+
+\section{二、大整数乘法}
+\key{问题}：$n$ 位二进制整数 $X,Y$ 相乘。通常算法 $\Theta(n^2)$，分治可降至 $\Theta(n^{1.59})$。
+
+\key{拆分}：各拆为高低 $n/2$ 位：
+$$X=A\cdot 2^{n/2}+B,\qquad Y=C\cdot 2^{n/2}+D$$
+（乘以 $2^n$ 表示左移 $n$ 位。）
+
+\key{直接分治}（4 次乘法 $AC,AD,BC,BD$）：
+$$XY=AC\cdot 2^n+(AD+BC)\cdot 2^{n/2}+BD$$
+$$T(n)=4T(n/2)+\Theta(n)$$
+主定理：$a=4,b=2,f(n)=\Theta(n)$，$n^{\log_2 4}=n^2$，$f(n)=n^{\log_2 4-\varepsilon}$（$\varepsilon=1$），属情况 1：
+$$T(n)=\Theta(n^{\log_2 4})=\Theta(n^2)$$
+复杂性没有改善。
+
+\key{Karatsuba 改进}（3 次乘法）：利用恒等式
+$$AD+BC=(A+B)(C+D)-AC-BD$$
+$$XY=AC\cdot 2^n+\big[(A+B)(C+D)-AC-BD\big]\cdot 2^{n/2}+BD$$
+只需 3 个规模减半的递归子问题：$AC$、$BD$、$(A+B)(C+D)$。
+$$T(n)=3T(n/2)+\Theta(n)$$
+主定理：$a=3,b=2$，$n^{\log_2 3}\approx n^{1.59}$，$f(n)=n^{\log_2 3-\varepsilon}$（$\varepsilon\approx0.59$），属情况 1：
+$$\recurrence{T(n)=\Theta(n^{\log_2 3})\approx\Theta(n^{1.59})}$$
+
+\section{三、矩阵乘法（Strassen）}
+\key{问题}：两个 $n\times n$ 矩阵 $A,B$ 相乘。通常算法 $\Theta(n^3)$，分治可降至 $\Theta(n^{2.81})$。
+
+\key{分块}：各分为 4 个 $n/2\times n/2$ 子矩阵：
+$$A=\begin{bmatrix}A_{11}&A_{12}\\A_{21}&A_{22}\end{bmatrix},\quad B=\begin{bmatrix}B_{11}&B_{12}\\B_{21}&B_{22}\end{bmatrix}$$
+
+\key{直接分治}（8 次乘法）：
+\begin{align*}
+C_{11}&=A_{11}B_{11}+A_{12}B_{21} & C_{12}&=A_{11}B_{12}+A_{12}B_{22}\\
+C_{21}&=A_{21}B_{11}+A_{22}B_{21} & C_{22}&=A_{21}B_{12}+A_{22}B_{22}
+\end{align*}
+$$T(n)=8T(n/2)+\Theta(n^2)$$
+主定理：$a=8,b=2$，$n^{\log_2 8}=n^3$，$f(n)=\Theta(n^2)=n^{\log_2 8-\varepsilon}$（$\varepsilon=1$）：
+$$T(n)=\Theta(n^3)$$
+复杂性没有改善。
+
+\key{Strassen 改进}（8 次乘法 $\to$ 7 次）：构造 7 个中间矩阵：
+\begin{align*}
+M_1&=A_{11}(B_{12}-B_{22})\\
+M_2&=(A_{11}+A_{12})B_{22}\\
+M_3&=(A_{21}+A_{22})B_{11}\\
+M_4&=A_{22}(B_{21}-B_{11})\\
+M_5&=(A_{11}+A_{22})(B_{11}+B_{22})\\
+M_6&=(A_{12}-A_{22})(B_{21}+B_{22})\\
+M_7&=(A_{11}-A_{21})(B_{11}+B_{12})
+\end{align*}
+组合得：
+\begin{align*}
+C_{11}&=M_5+M_4-M_2+M_6 & C_{12}&=M_1+M_2\\
+C_{21}&=M_3+M_4 & C_{22}&=M_5+M_1-M_3-M_7
+\end{align*}
+$$T(n)=7T(n/2)+\Theta(n^2)$$
+主定理：$a=7,b=2$，$n^{\log_2 7}\approx n^{2.81}$，$f(n)=\Theta(n^2)=n^{\log_2 7-\varepsilon}$（$\varepsilon\approx0.81$）：
+$$\recurrence{T(n)=\Theta(n^{\log_2 7})\approx\Theta(n^{2.81})}$$
+更优算法可达 $\Theta(n^{2.376})$，是否可继续降低尚无定论。
+
+\section{四、折半搜索（二分查找）}
+\key{前提}：有序顺序表。
+
+\key{过程}：设 $low=0,high=n-1$，每次取 $mid=\lfloor(low+high)/2\rfloor$，$x$ 与 $a[mid]$ 比较：
+\begin{itemize}
+\item $x=a[mid]$：搜索成功，返回下标；
+\item $x<a[mid]$：$high=mid-1$，继续前半部分；
+\item $x>a[mid]$：$low=mid+1$，继续后半部分；
+\item $low>high$：搜索失败。
+\end{itemize}
+
+\key{示例}：在 $[10,20,30,40,50,60]$ 中搜索 40：
+$$mid=2(30)\to40>30;\quad mid=4(50)\to40<50;\quad mid=3(40)\to\text{成功}$$
+搜索 25：$mid=2(30)\to25<30$；$mid=0(10)\to25>10$；$mid=1(20)\to25>20$；$low>high$ 失败。
+
+\key{判定树}：折半搜索构造一棵判定树。设满二叉树 $n=2^h-1$，则 $2^h=n+1$，$h=\log_2(n+1)$。平均搜索长度可用错位相减法求。
+
+$$\recurrence{T(n)=T(n/2)+O(1)=O(\log n)}$$
+
+\section{五、排序算法}
+\subsection{归并排序}
+\key{思想}：分成两半分别排序，再归并两个有序序列。
+$$T(n)=2T(n/2)+\Theta(n)=\Theta(n\log n)$$
+
+\subsection{快速排序}
+\key{Partition}：任取基准 $x$（如首元素），小于 $x$ 的放左边，大于等于 $x$ 的放右边，对左右两部分递归直至只剩一个元素。
+
+\key{Partition 实现}：基准坐标 $p=low$，$x=a[low]$；从 $i=low+1$ 开始，比 $x$ 小的元素与 $p$ 下一位置交换并 $p{+}{+}$；循环至 $i>high$，最后 $a[low]$ 与 $a[p]$ 交换。
+
+\key{平均}：$T(n)=2T(n/2)+\Theta(n)=\Theta(n\log n)$。
+
+\key{比较排序下界}：基于比较的排序，比较搜索树中 $2^h\ge n!$，从而 $h\ge n\log n$，最好的算法不会好于 $\Omega(n\log n)$。
+
+\subsection{堆排序}
+\key{步骤}：
+\begin{enumerate}
+\item 建立最大堆；
+\item 循环：堆顶（最大元素）与堆中最后一个元素交换 $\to$ 剔除最大元素后向下调整为最大堆，直至所有元素出堆。
+\end{enumerate}
+
+\key{建堆}：从最后一个元素的父节点开始向前逐节点向下调整。设堆有 $n$ 个元素，完全二叉树 $h$ 层（$2^{h-1}\le n<2^h$），第 $i$ 层向下调整距离最大为 $h-i$，节点数 $2^{i-1}$，总移动次数：
+$$2\sum_{i=1}^{h-1}2^{i-1}(h-i)=O(n)$$
+
+\key{排序}：执行 $n-1$ 次向下调整，每次调整距离 $\lceil\log_2(n+1)\rceil$，总调整时间 \complexity{$O(n\log n)$}。
+
+\section{六、第 $k$ 小元素（Select）}
+\key{问题}：在 $n$ 个元素的数组 $S$ 中找第 $k$ 小元素。
+
+\key{堆排序法}：每获得一个元素最坏 $\Theta(\log n)$ 次比较，共 $\Theta(k\log n)$；当 $k$ 接近 $n/2$ 时需 $\Theta(n\log n)$。
+
+\key{分治 Select$(S,k)$}（目标 \complexity{$O(n)$}）：
+\begin{enumerate}
+\item 若 $|S|<50$，用堆排序直接找出第 $k$ 小；
+\item 将 $n$ 个元素分为 $n/5$ 组，每组 5 个排序（$\Theta(n)$），取每组中位数构成数组 $M$（最后一组不足 5 个时：1 个取之，2 个取较小，3 个取中间，4 个取第 2 小）；
+\item 递归求 $m=\text{Select}(M,|M|/2)$，代价 $T(n/5)$；
+\item 扫描 $S$ 按 $m$ 划分：$s_i<m$ 入 $S_1$，$s_i=m$ 入 $S_2$，$s_i>m$ 入 $S_3$（$\Theta(n)$）；
+\item 分支：
+\begin{itemize}
+\item $k\le|S_1|$：调用 $\text{Select}(S_1,k)$；
+\item $|S_1|<k\le|S_1|+|S_2|$：返回 $m$；
+\item $k>|S_1|+|S_2|$：调用 $\text{Select}(S_3,k-|S_1|-|S_2|)$。
+\end{itemize}
+\end{enumerate}
+
+\key{关键性质}：$S$ 中至少 $3\lfloor n/5-2\rfloor/2\ge 3n/10-6$ 个元素 $\ge m$，也至少 $3n/10-6$ 个 $\le m$。故 $S_1,S_3$ 大小最多为 $n-(3n/10-6)=7n/10+6$，递归代价 $T(7n/10+6)$。
+
+$$\recurrence{T(n)=T(n/5)+T(7n/10+6)+\Theta(n)\le O(n)}$$
+
+\key{第二数学归纳法证明}：$n<50$ 显然成立。设 $n\le m$ 时 $T(m)\le cm$，则 $n=m+1$ 时：
+\begin{align*}
+T(m+1)&\le c\frac{m+1}{5}+c\Big(\frac{7(m+1)}{10}+6\Big)+a(m+1)\\
+&=\Big(\frac{9c}{10}+a\Big)(m+1)+6c\le O(m+1)
+\end{align*}
+（取 $c$ 足够大使 $9c/10+a\le c$ 即可。）
+
+\section{七、最近点对}
+\key{问题}：二维平面 $n$ 个点中找距离最近的两点。输入 $Q=\{p_1,\ldots,p_n\}$，输出最近点对 $(p_r,p_s)$。欧氏距离：
+$$\text{Dis}(p_i,p_j)=\sqrt{(x_i-x_j)^2+(y_i-y_j)^2}$$
+
+\key{预处理}：若 $|Q|=1$ 则结束；将 $Q$ 按 $x$、$y$ 坐标分别排序。
+
+\key{分治}：
+\begin{enumerate}
+\item \key{Divide}：计算 $x$ 坐标中位数 $m$，用垂线 $x=m$ 将点集分为大小相等的 $L,R$；
+\item \key{Conquer}：递归求 $L,R$ 的最近点对 $(p_1,p_2),(q_1,q_2)$，令 $d=\min(d_L,d_R)$；
+\item \key{Combine}：在临界区 $[m-d,m+d]$ 中查找距离小于 $d$ 的跨区点对 $(p_l,q_r)$；若找到则为答案，否则取两侧较小者。
+\end{enumerate}
+
+\key{临界区为何只需 6 次比较}：对左临界区任一点 $p$，若右临界区 $q$ 满足 $\text{Dis}(p,q)<d$，则 $q$ 必落在以 $p$ 为中心、$d\times 2d$ 的矩形 $D$ 内。该矩形内两两距离 $\ge d$ 的点至多 \key{6 个}（鸽巢原理：将矩形分为 6 个小格，每格对角线 $<d$）。故每点最多只需与后续 6 个点比较。
+
+\key{伪代码}：
+\begin{lstlisting}[style=pseudo]
+CPair(i, j, Q)  // 返回 Q[i..j] 最近距离 d 及点对, 并按 y 排序
+  n = j - i + 1
+  if n < 3 then return 暴力计算的 (d, p, q)
+  mid = (i + j) / 2;  x_mid = Qx[mid]
+  (d1, pr, ps)  = CPair(i, mid, Q)      // T(n/2)
+  (d2, pr', ps') = CPair(mid+1, j, Q)   // T(n/2)
+  (d, pr, ps) = d1, d2 中较小者
+  归并 Q[i..mid] 与 Q[mid+1..j] 按 y 排序  // O(n)
+  Yd = 落于 [x_mid-d, x_mid+d] 带中按 y 排好序的点  // 不需重新排序
+  对 Yd 任一点, 与后 6 个比较找最小 (d', p, q)
+  if d' < d return (d', p, q) else return (d, pr, ps)
+\end{lstlisting}
+
+$$T(n)=\begin{cases}O(1)&n=2\\2T(n/2)+O(n)&n\ge3\end{cases}$$
+用主定理：$\recurrence{T(n)=O(n\log n)}$
+
+\section{八、快速傅立叶变换（FFT）}
+\key{直观}：任何波形可由多个正弦波叠加近似（1 个、2 个、4 个、10 个正弦波叠加逐渐逼近）。输入为长度 $n$（一般为 $2^k$）的离散信号序列，输出为一系列频率上的振幅和相位。
+
+\key{离散傅立叶变换}：令 $\omega_n=e^{2\pi i/n}$（$n$ 阶复根），则 $\omega_n^n=e^{2\pi i}=\cos2\pi+i\sin2\pi=1$。
+$$y_k=\sum_{j=0}^{n-1}a_j\omega_n^{kj}=a_0+a_1\omega_n^k+a_2\omega_n^{2k}+\cdots+a_{n-1}\omega_n^{(n-1)k}$$
+
+\key{关键性质}：
+$$\omega_n^{2k}=e^{2\pi i\cdot2k/n}=e^{2\pi i\cdot k/(n/2)}=\omega_{n/2}^{k}\quad(\text{如 }\omega_8^2=\omega_4^1)$$
+$$\omega_n^{n/2}=-1$$
+
+\key{奇偶分解}：
+\begin{align*}
+y_k^{\text{偶}}&=a_0+a_2\omega_n^{2k}+\cdots=a_0+a_2\omega_{n/2}^{k}+a_4\omega_{n/2}^{2k}+\cdots\\
+y_k^{\text{奇}}&=\omega_n^k\big(a_1+a_3\omega_{n/2}^{k}+a_5\omega_{n/2}^{2k}+\cdots\big)
+\end{align*}
+
+\key{分治}：将系数按奇偶下标分为 $a^{[0]}=(a_0,a_2,\ldots,a_{n-2})$ 和 $a^{[1]}=(a_1,a_3,\ldots,a_{n-1})$，递归计算 $y^{[0]},y^{[1]}$，合并：
+\begin{align*}
+y_k&=y_k^{[0]}+\omega_n^k y_k^{[1]}\\
+y_{k+n/2}&=y_k^{[0]}-\omega_n^k y_k^{[1]}\quad(\text{利用 }\omega_n^{n/2}=-1)
+\end{align*}
+其中 $k=0,1,\ldots,n/2-1$。
+
+\key{伪代码}：
+\begin{lstlisting}[style=pseudo]
+RECURSIVE-FFT(a)
+  n = a.length
+  if n == 1 return a
+  w_n = e^(2*pi*i/n);  w = 1
+  a[0] = (a0, a2, ..., a_{n-2})
+  a[1] = (a1, a3, ..., a_{n-1})
+  y[0] = RECURSIVE-FFT(a[0])   // T(n/2)
+  y[1] = RECURSIVE-FFT(a[1])   // T(n/2)
+  for k = 0 to n/2 - 1         // O(n)
+    y_k       = y[0]_k + w * y[1]_k
+    y_{k+n/2} = y[0]_k - w * y[1]_k
+    w = w * w_n
+  return y
+\end{lstlisting}
+
+$$\recurrence{T(n)=2T(n/2)+O(n)=O(n\log n)}$$
+
+\section{九、寻找凸包}
+\key{定义}：给定平面 $n$ 点集 $Q$，凸包 $P$ 是包含 $Q$ 的最小凸多边形，$Q$ 的点在 $P$ 上或内部。凸多边形性质：连接 $P$ 内任意两点的边都在 $P$ 内。
+
+\subsection{Graham 扫描}
+\key{基本思想}：找最下最左顶点 $p_0$，其余点与 $p_0$ 连线按极角从小到大排序，从夹角最小的开始寻找凸包点。
+
+\key{伪代码}：
+\begin{lstlisting}[style=pseudo]
+Graham-scan(Q)
+  1. 求 Q 中 y 坐标最小(最下最左)的点 p0
+  2. 按与 p0 极角(逆时针)排序其余点, 得 <p1,...,pm>   // O(n log n)
+  3. Push(p0,S); Push(p1,S); Push(p2,S)                  // O(1)
+  4. for i = 3 to m do                                    // O(n)
+  5.   while Next-to-top(S), Top(S), pi 形成非左移动 do
+  6.     Pop(S)
+  7.   Push(pi, S)
+  8. return S
+\end{lstlisting}
+
+\key{循环为何 $O(n)$}：摊还分析——最多 $n$ 次入栈，出栈也最多 $n$ 次。
+
+\key{复杂度}：排序 $O(n\log n)$，扫描 $O(n)$，总计 \complexity{$O(n\log n)$}。
+
+\subsection{分治法（QuickHull 思想）}
+\begin{enumerate}
+\item 取两极端点：最右最下点 $p_{dr}$ 与最左最上点 $p_{ul}$，有向线 $p_{dr}p_{ul}$ 将整个凸包划分为右凸包和左凸包，分别递归；
+\item 设 $S_1$ 是严格在直线 $p_{dr}p_{ul}$ 右边的点集（可能为空），在 $S_1$ 中找距直线最远的点 $b$；
+\item 连接 $p_{dr}b$ 与 $bp_{ul}$，把 $p_{dr}b$ 右侧点集记为 $A$、$bp_{ul}$ 右侧点集记为 $B$，对两边分别递归。
+\end{enumerate}
+\key{复杂度}：平均 $O(n\log n)$，最坏 $O(n^2)$。
+
+\section{十、经典习题}
+\subsection{两有序数组中位数}
+\key{等长}（$X,Y$ 各 $n$ 个有序数，求 $2n$ 个数中位数，$O(\log n)$）。
+
+\key{思想}：分别取两数组中间元素 $x=X[\lfloor n/2\rfloor],y=Y[\lfloor n/2\rfloor]$ 比较：
+\begin{itemize}
+\item $x=y$：它们就是合并后中间位置的值，直接返回；
+\item $x<y$：$X$ 的较小一半和 $Y$ 的较大一半都不可能成为中位数，排除之，保留 $X$ 右半、$Y$ 左半；
+\item $x>y$：对称地保留 $X$ 左半、$Y$ 右半。
+\end{itemize}
+每次比较后问题规模缩小一半，直到剩余元素足够少直接计算。
+$$\recurrence{T(n)=T(n/2)+O(1)=O(\log n)}$$
+
+\key{示例}：$X=[1,3,5,7],Y=[2,4,6,8]$。$x=5,y=6$，$x<y$，排除 $X$ 的 $[1,3]$ 与 $Y$ 的 $[6,8]$，剩 $X'=[5,7],Y'=[2,4]$；再比较 $x'=7,y'=4$，$x'>y'$，保留 $X''=[5],Y''=[4]$，合并 $[4,5]$ 中位数 $4.5$。
+
+\key{不等长}（$X[0..m-1],Y[0..n-1]$，$O(\log(m+n))$）：\key{二分划分}。设 $N=m+n$，把两数组划分为左右两部分，左边含前 $\lceil N/2\rceil$ 个元素。在 $X$ 中取前 $i$ 个、$Y$ 中取前 $j=\lceil N/2\rceil-i$ 个放入左边，则 $i+j=\lceil N/2\rceil$。要保证左边所有元素 $\le$ 右边，需同时满足：
+$$X[i-1]\le Y[j]\quad(\text{否则 }X\text{ 取多了，}i\text{ 应减小})$$
+$$Y[j-1]\le X[i]\quad(\text{否则 }X\text{ 取少了，}i\text{ 应增大})$$
+对 $i$ 在 $[\max(0,\lceil N/2\rceil-n),\min(m,\lceil N/2\rceil)]$ 内二分定位划分点。找到后中位数由 $\max(X[i-1],Y[j-1])$（$N$ 为奇）或与 $\min(X[i],Y[j])$ 的平均（$N$ 为偶）给出。复杂度 $O(\log\min(m,n))$。
+
+\subsection{最大子数组}
+\key{问题}：含 $n$ 个整数（有正有负）的数组 $A$，找和最大的非空连续子数组，$O(n\log n)$。
+
+\key{分治}：划分后最优解只有三种位置：
+\begin{enumerate}
+\item 完全落在左半 $A[lo..mid]$——递归；
+\item 完全落在右半 $A[mid+1..hi]$——递归；
+\item 跨越中点 $A[i..j]$（$i\le mid<j$）——$O(n)$ 直接算。
+\end{enumerate}
+\key{跨界计算}：从 $mid$ 往左扫累加，记录最大前缀和 $best_l$；从 $mid+1$ 往右扫累加，记录最大后缀和 $best_r$；跨界最优 $=best_l+best_r$。\key{注意}：两侧都必须至少取一个元素，初值设 $-\infty$ 而非 0，否则全负数组会错误返回 0。三者取最大即为当前区间答案。
+$$\recurrence{T(n)=2T(n/2)+\Theta(n)=\Theta(n\log n)}$$
+
+\key{示例}：$[0,-2,3,5,-1,2]$，最优子数组 $[3,5,-1,2]$ 和为 9；$[-9,-2,-3,-5,-3]$ 全负，最优为单元素 $[-2]$，返回 $-2$。（可进一步优化为 $O(n)$ 动态规划：$f(i)=\max(a_i,f(i-1)+a_i)$。）
+
+\subsection{循环移位}
+\key{问题}：升序数组循环右移若干位，求移位数。
+
+\key{思路}：右移 $k$ 位后，原第 0 位的最小元素被推到下标 $k$，故\key{求移位数 $=$ 求最小元素下标}。移位后数组由两段各自升序的序列拼接，且前段所有元素大于后段，断点就在最小值处。有序性只在一个点被破坏，可二分而不必 $O(n)$ 扫描。
+\begin{lstlisting}[style=pseudo]
+shift_count(A):
+  lo, hi = 0, len(A)-1
+  while lo < hi:
+    if A[lo] < A[hi]: return lo   // 整段已升序, 最小值在 lo
+    mid = (lo+hi)/2
+    if A[mid] >= A[lo]: lo = mid+1  // mid 在前段, 断点在右侧
+    else: hi = mid                  // mid 在后段, 断点在 [lo,mid]
+  return lo
+\end{lstlisting}
+\key{示例}：$[4,5,6,7,1,2,3]$，最小值 1 在下标 4，故右移了 4 位。复杂度 $O(\log n)$。
+
+\subsection{两元素和为 $X$}
+\key{问题}：$n$ 个实数集合 $S$ 和实数 $x$，判断是否有两元素之和为 $x$。
+
+\key{分治框架}：对半切 $S_L,S_R$，满足条件的一对只有三种位置：都在 $S_L$、都在 $S_R$、各一个。前两种递归解决；关键是第三种跨界合并要做到 $O(n)$——若直接二重循环枚举跨界组合，则 $T(n)=2T(n/2)+O(n^2)=O(n^2)$，分治白做。
+
+\key{做法}：让递归除返回「有没有找到」外，还顺带返回\key{排好序的子数组}（即把归并排序嵌进来）。两半都有序后，跨界检查用双指针一遍扫完：
+\begin{itemize}
+\item $i$ 指向 $S_L$ 最小端，$j$ 指向 $S_R$ 最大端；
+\item $S_L[i]+S_R[j]<x$：和偏小，$i{+}{+}$；
+\item $S_L[i]+S_R[j]>x$：和偏大，$j{-}{-}$；
+\item 相等：找到，返回真。
+\end{itemize}
+双指针每步排除一行或一列，$O(n)$ 合并，总 $\recurrence{T(n)=2T(n/2)+O(n)=O(n\log n)}$。
+
+\subsection{逆序对}
+\key{问题}：序列 $a_1,\ldots,a_N$，若 $i<j$ 且 $a_i>a_j$ 则 $(a_i,a_j)$ 构成一个逆序对，求整个序列逆序对个数。
+
+\key{分治}：挂在归并排序框架上。切成左右两半，逆序对按两端位置分三类：
+$$\text{总数}=\text{左半内部}+\text{右半内部}+\text{跨越两半}$$
+前两类递归；\key{跨界在归并时顺手数}：两半已排好序，归并时若取了右半 $R[j]$（说明 $R[j]<L[i]$），则 $L$ 中从 $i$ 到末尾的所有元素都比 $R[j]$ 大，且它们在原序列中都排在 $R[j]$ 前面，于是一次性产生 $\text{len}(L)-i$ 个逆序对，累加即可。
+$$\recurrence{T(n)=2T(n/2)+\Theta(n)=\Theta(n\log n)}$$
+
+\key{示例}：$(4,3,2)$。左半 $(4)$、右半 $(3,2)$。右半内部逆序对 $(3,2)$ 计 1；归并时 $3<4$ 产生 1 个 $(4,3)$，$2<4$ 产生 1 个 $(4,2)$，共 3 个：$(4,3),(4,2),(3,2)$。
+
+\subsection{天际轮廓线}
+\key{问题}：$n$ 座建筑 $B_i=(a_i,b_i,h_i)$（$a_i$ 左下顶点、$b_i$ 右下顶点、$h_i$ 高），求天际轮廓（高度变化点序列），$O(n\log n)$。
+
+\key{示例}：8 座建筑 $(1,5,11)$, $(2,7,6)$, $(3,9,13)$, $(12,16,7)$, $(14,25,3)$, $(19,22,18)$, $(23,29,13)$, $(24,28,4)$，输出 9 个变化点 $(1,11)$, $(3,13)$, $(9,0)$, $(12,7)$, $(16,3)$, $(19,18)$, $(22,3)$, $(23,13)$, $(29,0)$。单建筑 $(1,5,11)$ 输出 $(1,11),(5,0)$。
+
+\key{分治}：
+\begin{enumerate}
+\item \key{Divide}：将建筑列表按 $x$ 对半分；
+\item \key{Conquer}：左右递归求各自子轮廓（单建筑直接返回 $(a,h),(b,0)$）；
+\item \key{Combine}：归并两个子轮廓——按 $x$ 扫描线推进，维护左右当前高度 $h_L,h_R$，当前轮廓高度 $=\max(h_L,h_R)$，仅在该值变化时记录变化点 $(x,\max)$。
+\end{enumerate}
+归并 $O(n)$，总 $\recurrence{T(n)=2T(n/2)+O(n)=O(n\log n)}$。
+
+\section*{第 4 章　动态规划}
+\section{一、动态规划原理}
+\key{与分治对比}：都是把问题分解为规模减小的同类子问题。
+\begin{itemize}
+\item \key{分治}：子问题相互独立，若不独立将重复计算；
+\item \key{动态规划}：子问题相关、解被重复使用，每个子问题只求解一次，结果存表，以后直接存取。
+\end{itemize}
+
+\key{两个基本条件}：
+\begin{enumerate}
+\item \key{最优子结构}：问题的最优解包含了子问题的最优解；
+\item \key{重叠子问题}：求解过程中很多子问题的解将被多次使用。
+\end{enumerate}
+
+\key{两种实现}：自底向上填表法；递归备忘录法（自顶向下 + 缓存）。
+
+\key{适用小结}：具有最优子结构与高度重复性时可用 DP。非 NP-hard 问题可获高效算法；NP-hard 问题 DP 性能一般不算太坏。
+
+\section{二、矩阵连乘}
+\key{背景}：$p\times q$ 与 $q\times r$ 矩阵相乘需 $pqr$ 次乘法。不同计算顺序代价不同。
+例：$M_1(10{\times}100),M_2(100{\times}5),M_3(5{\times}50)$：
+\begin{itemize}
+\item $M_1(M_2M_3)$：$100{\cdot}5{\cdot}50+10{\cdot}100{\cdot}50=25000+50000=75000$；
+\item $(M_1M_2)M_3$：$10{\cdot}100{\cdot}5+10{\cdot}5{\cdot}50=5000+2500=7500$。
+\end{itemize}
+
+\key{解空间}：$n$ 个矩阵连乘的方法数 $p(n)$ 为 Catalan 数 $\frac1n\binom{2(n-1)}{n-1}$，指数级，无法枚举。
+
+\key{最优子结构}：在 $k$ 处断开 $(M_1\cdots M_k)(M_{k+1}\cdots M_n)$，最小乘法数 $=m[1,k]+m[k+1,n]+r_1 c_k c_n$。
+
+\key{状态}：$m[i,j]$ 表示 $M_i\cdots M_j$ 的最小乘法次数。
+$$\recurrence{m[i,j]=\begin{cases}0&i=j\\\min_{i\le k<j}\{m[i,k]+m[k+1,j]+r_{i-1}c_k c_j\}&i<j\end{cases}}$$
+
+\key{自底向上}：按链长 $x=1..n-1$ 递增填表，$s[i,j]$ 记录最优断开点 $k$。时间 $O(n^3)$，空间 $O(n^2)$。
+
+\section{三、钢条切割}
+\key{问题}：长度 $n$ 英寸钢条，价格表 $p_i$，求最大收益切割方案。
+例：$p=[1,5,8,9]$（长度 1..4），4 英寸切成 2 段 2 英寸收益最大为 10。
+
+\key{状态}：$r(n)$ 为长度 $n$ 的最大收益。从一端切下长度 $i$（收益 $p_i$），剩余 $n-i$ 按最优切割：
+$$\recurrence{r(n)=\max_{1\le i\le n}\{p_i+r(n-i)\},\qquad r(0)=0}$$
+$i=n$ 对应整段不切。自底向上依次算 $r[1..n]$，时间 $O(n^2)$。
+
+\section{四、最长公共子序列（LCS）}
+\key{子序列}：$Z=\langle x_{i_1},\ldots,x_{i_k}\rangle$ 且 $i_1<\cdots<i_k$。公共子序列同时是 $X,Y$ 的子序列。
+
+\key{最优子结构}：设 $Z$ 是 $X,Y$ 的 LCS：
+\begin{itemize}
+\item 若 $x_m=y_n$：则 $z_k=x_m=y_n$，$\text{LCS}(m,n)=\text{LCS}(m-1,n-1)+1$；
+\item 若 $x_m\ne y_n$：$\text{LCS}(m,n)=\max\{\text{LCS}(m-1,n),\text{LCS}(m,n-1)\}$。
+\end{itemize}
+
+\key{递归方程}：
+$$\recurrence{LCS[i,j]=\begin{cases}0&i=0\text{ 或 }j=0\\LCS[i-1,j-1]+1&x_i=y_j\\\max(LCS[i,j-1],LCS[i-1,j])&x_i\ne y_j\end{cases}}$$
+填表时用 $b[i,j]$ 记录方向（$\nwarrow$/$\uparrow$/$\leftarrow$）以回溯构造 LCS。时间 $O(mn)$，空间 $O(mn)$。
+
+\section{五、最优二叉搜索树}
+\key{问题}：$n$ 个 key 搜索概率 $P$，空隙（搜索不成功）概率 $Q$，构造平均搜索长度最小的二叉搜索树。
+例：key $=\{10,20,30\}$，$P=\{0.5,0.1,0.05\}$，$Q=\{0.15,0.1,0.05,0.05\}$。
+
+\key{状态}：$c(i,j)$ 表示第 $i+1$ 到 $j$ 个 key 构造的最优二叉树代价，$c(0,n)$ 为答案。$w(i,j)$ 为权值和：
+$$w(i,j)=(q_i+\cdots+q_j)+(p_{i+1}+\cdots+p_j),\qquad w(i,j)=w(i,j-1)+p_j+q_j$$
+
+\key{以 $k$ 为根的代价}：根代价 $p_k$ + 左子树代价 $c(i,k-1)$ + 左子树加一层 $w(i,k-1)$ + 右子树代价 $c(k,j)$ + 右子树加一层 $w(k,j)$，化简为 $w(i,j)+c(i,k-1)+c(k,j)$。
+
+$$\recurrence{c(i,j)=w(i,j)+\min_{i<k\le j}\{c(i,k-1)+c(k,j)\}}$$
+
+\key{示例}：单 key 时 $c(0,1)=0.75,c(1,2)=0.25,c(2,3)=0.15$；两 key 时 $c(0,2)=1.15$（取 10 为根），$c(1,3)=0.5$（取 20 为根）；三 key 时 $c(0,3)=1.5$（取 10 为根，$w+c(1,3)$）。
+
+\key{复杂度}：时间 $O(n^3)$，空间 $O(n^2)$。
+
+\section{六、流水作业调度（Johnson）}
+\key{问题}：$n$ 个作业在 $M_1,M_2$ 两台机器上流水加工，作业 $i$ 在 $M_1$ 需 $a_i$、$M_2$ 需 $b_i$，求最短完成时间的加工顺序。
+
+\key{性质}：存在最优调度使 $M_1$ 加工无间断（总时间 $\sum a_i$），且两机加工次序完全相同。
+
+\key{状态}：$T(S,t)$ 表示 $M_1$ 开始加工 $S$ 时 $M_2$ 还需等 $t$ 才可用，完成 $S$ 的最短时间。
+$$T(S,t)=\min_{i\in S}\{a_i+T(S-\{i\},\,b_i+\max\{t-a_i,0\})\}$$
+$\max\{t-a_i,0\}$ 是因为作业 $i$ 在 $M_2$ 须 $\max\{t,a_i\}$ 后才能加工。
+
+\key{困难}：$N$ 的每个非空子集都计算一次共 $2^n-1$ 次，指数级。
+
+\key{Johnson 不等式}：作业 $i,j$ 满足 $\min\{b_i,a_j\}\ge\min\{b_j,a_i\}$ 时 $i$ 应排在 $j$ 前（交换不更优）。
+
+\key{计算规则}：
+\begin{itemize}
+\item 当 $\min\{a_1..a_n,b_1..b_n\}=a_i$ 时，将作业 $i$ 安排在最前面；
+\item 当最小值 $=b_j$ 时，将作业 $j$ 安排在最后面；
+\item 重复直至排完。
+\end{itemize}
+\key{示例}：$a=(5,12,4,8),b=(6,2,14,7)$。最小 $b_2=2$ 把作业 2 放最后；最小 $a_3=4$ 把作业 3 放最前；再 $a_1=5$ 放前，$b_4=7$ 放后。调度结果：$3,1,4,2$。
+
+\section{七、0/1 背包问题}
+\key{问题}：物品 $i$ 重量 $w_i$、价值 $v_i$，背包容量 $C$，物品只能整取或不取，求最大总价值。
+$$\max\sum_{i=1}^{n}v_i x_i,\qquad \sum_{i=1}^{n}w_i x_i\le C,\qquad x_i\in\{0,1\}$$
+
+\key{最优子结构}：若 $(x_1,\ldots,x_n)$ 最优，则 $(x_2,\ldots,x_n)$ 是容量 $C-w_1x_1$、物品 $2..n$ 子问题的最优解。
+
+\key{状态}：$m(i,j)$ 为容量 $j$、可选物品 $i..n$ 的最优值。
+$$\recurrence{m(i,j)=\begin{cases}m(i+1,j)&0\le j<w_i\\\max\{m(i+1,j),\,m(i+1,j-w_i)+v_i\}&j\ge w_i\end{cases}}$$
+边界：$m(n,j)=0$（$j<w_n$），$m(n,j)=v_n$（$j\ge w_n$）。
+
+\key{构造最优解}：若 $m(1,C)=m(2,C)$ 则 $x_1=0$，否则 $x_1=1$ 并由 $m(2,C-w_1)$ 继续。
+
+\section{八、经典习题}
+\key{（1）数字间加 $K$ 个乘号}：$N$ 个 1-9 数字，加 $K$ 个乘号、$N-K-1$ 个加号使结果最大。等价于切成 $K+1$ 段，段内加、段间乘。$dp[i][j]$ 为前 $i$ 个数字放 $j$ 个乘号的最大乘积：
+$$dp[i][j]=\max_{0\le k<i}\Big\{dp[k][j-1]\cdot\sum_{t=k+1}^{i}a_t\Big\}$$
+$dp[i][0]=\sum_{t=1}^i a_t$，答案 $dp[N][K]$，$O(KN^2)$。例：$1..5,K=2$ 得 $(1+2+3)*4*5=120$。
+
+\key{（2）子序列划分（段和 $\le B$，最小化各段最大值之和）}：$dp[i]$ 为前 $i$ 个数最优值：
+$$dp[i]=\min_{j\le i,\ \sum_{t=j}^{i}a_t\le B}\Big\{dp[j-1]+\max_{j\le t\le i}a_t\Big\}$$
+$dp[0]=0$，$O(N^2)$。例：$(2,2,2,8,1,8,2,1),B=17$ 划分为 $(2,2,2),(8,1,8),(2,1)$，最大值和 $2+8+2=12$。
+
+\key{（3）树着色}：相邻结点不能同黑（可同白），求最多黑色结点。树形 DP：$f(u,1)$ 为 $u$ 着黑时子树最大黑点数，$f(u,1)=1+\sum_v f(v,0)$，$f(u,0)=\sum_v\max(f(v,0),f(v,1))$。
+
+\key{（4）分词}：最大化各词汇质量和。$dp[i]$ 为前 $i$ 字符最大质量和，$dp[i]=\max_{0\le j<i}\{dp[j]+\text{quality}(y_{j+1..i})\}$，$O(n^2)$。
+
+\key{（5）带权活动选择}：按结束时间排序，$p(i)$ 为兼容前驱（$f_{p(i)}\le s_i$ 的最大下标，二分求）。$dp[i]=\max\{dp[i-1],v_i+dp[p(i)]\}$，$O(n\log n)$。
+
+\key{（6）受限最短路径}：顶点过路费 $r(v)$，初始 $R$ 元。状态 $(v,\text{剩余钱})$ 跑最短路，剩余钱 $\ge r(v)$ 才能经过 $v$。
+
+\key{（7）恰好装满背包}：$dp[i][w]$ 为前 $i$ 物品恰好容量 $w$ 的最大价值，$dp[0][0]=0$ 其余 $-\infty$，倒序枚举容量保持 0/1，答案 $dp[n][C]$。一维写法：初始化 $dp[0]=0$、$dp[1..C]=-\infty$，外层 $i=1..n$，内层 $w=C\text{ down to }s_i$，若 $dp[w-s_i]\ne-\infty$ 则 $dp[w]=\max(dp[w],dp[w-s_i]+v_i)$（正序会退化为完全背包，全设 0 会退化为「不超过 $C$」）。
+
+\key{（8）最大子数组}：分治 $O(n\log n)$，或 DP $f(i)=\max(a_i,f(i-1)+a_i)$ 得 $O(n)$。例 $[0,-2,3,5,-1,2]$ 返回 9。
+
+\key{（9）最长非降子序列}：$dp[i]=1+\max_{j<i,A[j]\le A[i]}dp[j]$，$O(n^2)$；或贪心 + 二分 $O(n\log n)$（非降用 \texttt{bisect\_right}）。维护 $d[k]$ 为长 $k+1$ 非降子序列最小结尾值，遍历 $x$ 找首个 $>x$ 位置替换（无则追加），答案 $\text{len}(d)$；严格上升改用 \texttt{bisect\_left}。
+
+\section*{第 5 章　贪心算法}
+\section{一、贪心算法要素}
+\key{基本思想}：求解最优化问题包含一系列步骤，每步有一组选择，作出当前看来最好的选择，希望通过局部最优达到全局最优。贪心不一定总产生最优解，需严格证明。
+
+\key{产生最优解的两个条件}：
+\begin{enumerate}
+\item \key{最优子结构}：问题的最优解包含子问题的最优解；
+\item \key{贪心选择性}：全局最优解可通过局部最优（贪心）选择得到。
+\end{enumerate}
+
+\key{贪心选择性证明思路}：假定首选元素不是贪心选择所要的元素，证明将首元素替换成贪心选择所需元素依然得到最优解（交换论证）；再用数学归纳法证明每步均可通过贪心选择得到最优解。
+
+\key{与 DP 对比}：DP 需最优子结构 + 子问题重叠；贪心需最优子结构 + 贪心选择性。适用贪心时 DP 可能不适用，反之亦然。
+
+\section{二、活动选择问题}
+\key{问题}：$S=\{1..n\}$ 个活动共用同一资源，活动 $i$ 区间 $[s_i,f_i)$。活动 $i,j$ 相容当 $s_j\ge f_i$ 或 $s_i\ge f_j$。求最大相容集合。
+
+\key{贪心思想}：每次选择结束时间 $f_i$ 最小且与已选相容的活动。
+
+\key{算法}：按 $f_1\le f_2\le\cdots\le f_n$ 排序，$A=\{1\},j=1$；对 $i=2..n$，若 $s_i\ge f_j$ 则 $A\cup\{i\},j=i$。复杂度 $\Theta(n)+\Theta(n\log n)=\Theta(n\log n)$。
+
+\key{最优子结构}：设 $A$ 是含活动 1 的最优解，则 $A'=A-\{1\}$ 是 $S'=\{i\mid s_i\ge f_1\}$ 的最优解（否则用更大的 $B'$ 替换得更大解，矛盾）。
+
+\key{贪心选择性（交换论证）}：设最优解第一个活动为 $k$。若 $k\ne1$，因 $f_1\le f_k$ 且 $A$ 中活动相容（$f_k\le s_j$），可用活动 1 代替活动 $k$，不影响后续相容性，仍最优。归纳即可。
+
+\section{三、哈夫曼编码}
+\key{带权路径长度}：叶结点权值 $w_i$、到根路径长度 $l_i$，
+$$WPL=\sum_{i=1}^{n}w_i l_i$$
+WPL 最小的二叉树即 Huffman 树，权值越大的结点离根越近。
+
+\key{构造}：$n$ 棵单结点树组成森林 $F$，重复：选两棵根权值最小的树作为左右子树构造新树（根权值 = 两者之和），从 $F$ 删除这两棵并加入新树，直到只剩一棵。
+例：$\{7,5,2,4\}$：合并 $\{2\}\{4\}\to6$；合并 $\{5\}\{6\}\to11$；合并 $\{7\}\{11\}\to18$。小根堆实现 $O(n\log n)$。
+\cheatimgpair{image-20261125204122837.jpg}{image-20261125204712023.jpg}
+
+\key{编码}：左分支 0、右分支 1，根到叶路径即编码。所有字符在叶子上，任一编码都不是另一编码的前缀（前缀码），解码无歧义且平均码长最短。
+
+\key{示例}：1000 字符，a,b,c,d,e 概率 $0.12,0.40,0.15,0.08,0.25$。定长编码需 3 比特/字符共 3000 比特；Huffman 编码 a=1111,b=0,c=110,d=1110,e=10：
+$$B(T)=0.12{\times}4+0.08{\times}4+0.15{\times}3+0.25{\times}2+0.40{\times}1=2.15$$
+共 2150 比特。
+
+\key{最优子结构}：$x,y$ 是相邻叶结点，父结点 $z$ 频率 $f(z)=f(x)+f(y)$，则 $T'=T-\{x,y\}$ 是 $C'=C-\{x,y\}\cup\{z\}$ 的哈夫曼树（否则替换得更优，矛盾）。
+
+\key{贪心选择性}：频率最小的 $x,y$ 可成为编码最长的相邻叶。证明：若最长的是 $a,b$（$f(a)\ge f(x),f(b)\ge f(y)$），交换后
+$$B(T')=B(T)+(f_x-f_a)(L_a-L_x)+(f_y-f_b)(L_b-L_y)\le B(T)$$
+优先选频率最小者结果不变坏。
+
+\section{四、并查集}
+\key{应用}：互不相交集合（等价类）的合并与查找。
+
+\key{操作}：初始化 UFSets$(s)$ 每个元素自成一集合；Union$(R_1,R_2)$ 合并；Find$(x)$ 查找所属集合（返回根）。
+
+\key{树表示}：父指针数组，根存负数（绝对值为结点数）。Find 时间 = 结点到根路径长度。
+
+\key{按秩合并}：将秩（深度）更小的树作为秩更大的树的根的子树，使查找更优。
+\cheatimg[0.65\linewidth]{image-20261126193152143-5866071.jpg}
+
+\key{路径压缩}：Find 过程中将路径上所有结点直接连到根。
+\begin{lstlisting}[style=pseudo]
+find(x):
+  if parent[x] != x:
+    parent[x] = find(parent[x])
+  return parent[x]
+\end{lstlisting}
+按秩合并 + 路径压缩，操作平均代价近 $O(\alpha(n))$。
+
+\section{五、最小生成树（Kruskal）}
+\key{生成树}：边加权无向连通图 $G=(V,E)$，生成树 $S=(V,T),T\subseteq E$，权值 $W(T)=\sum_{(u,v)\in T}W(u,v)$。最小生成树是 $W(T)$ 最小的生成树。
+
+\key{Kruskal}：初始所有顶点自成一集合；选权值最小的边 $e_{\min}$，若两端点属不同集合则用 $e_{\min}$ 连接成同一集合，否则舍弃；重复直到所有顶点同集合。用并查集加速连通性判断。
+
+\key{复杂度}：边排序 $O(E\log E)$，并查集操作 $O(E\alpha(V))$，合计约 $O(E\log E)$。
+\cheatimg[0.62\linewidth]{image-20261125205616171.jpg}
+
+\key{最优子结构}：$T$ 含子树 $T_1,T_2$ 分别是 $G_1,G_2$ 的生成树，则它们必为各自最小生成树（否则替换得更小 $W(T)$，矛盾）。
+
+\key{贪心选择性}：边 $(u,v)$ 是当前权值最小且两端点分属不同集合 $A,B$ 的边，则必存在含 $(u,v)$ 的最小生成树。证明：设最小生成树 $T$ 经 $(x,y)$ 连接 $A,B$，$W(u,v)\le W(x,y)$，用 $(u,v)$ 替换 $(x,y)$ 得 $W(T')\le W(T)$。
+
+\section{六、单源最短路径（Dijkstra）}
+\key{问题}：带权图（每边权值 $\ge0$），给定源点 $v$，求 $v$ 到其它顶点的最短路径。
+
+\key{算法}：初始 $S=\{v_0\}$，$dist[v_0]=0$，$dist[i]=Edge[v_0][i]$；每轮找 $u\in S,v\notin S$ 使 $dist[u]+Edge[u][v]$ 最小，将 $v$ 加入 $S$ 并更新 $dist[v]$；重复直到所有顶点加入 $S$。
+
+\key{记录路径}：维护前驱 $p[i]$，反向读取得路径。例：$p[4]=3,p[3]=2,p[2]=0$，则 0 到 4 最短路径为 $(0,3,2,4)$。
+
+\key{最优子结构}：$P(s,d)$ 是 $s$ 到 $d$ 最短路径，则其上子路径 $P(u,v)$ 是 $u$ 到 $v$ 最短路径（否则替换得更短 $P(s,d)$，矛盾）。
+
+\key{贪心选择性}：$A$ 为已确定最短路径点集，$B$ 为未确定点集。若 $W(P)+W(u,v)$ 对任意 $u\in A,v\in B$ 最小，则 $P+\{(u,v)\}$ 是 $s$ 到 $v$ 的最短路径。
+
+\section{七、经典习题（含贪心正确性证明）}
+\subsection{（1）部分背包}
+\key{做法}：物品可部分装入，按单位重量价值 $P_i/W_i$ 从大到小排序，依次尽量装满，最后一件可切分。
+
+\key{正确性（交换论证）}：设贪心首先装满单位价值最高的物品 $g$。任取一最优解，若其中某低单位价值物品 $j$ 占了重量 $w$ 而 $g$ 未装满，则从 $j$ 中取出重量 $\delta$ 换成等重的 $g$（$g$ 尚有富余或可切分）。替换后总重量不变，价值改变 $\delta(P_g/W_g-P_j/W_j)\ge0$，不更差。反复交换可使最优解与贪心一致，故贪心最优。
+
+\subsection{（2）海岸基站}
+\key{做法}：船 $(x_i,y_i)$（$y_i\le d$）对应 $x$ 轴可放基站的区间 $I_i=[x_i-\sqrt{d^2-y_i^2},\,x_i+\sqrt{d^2-y_i^2}]$，问题化为「用最少的点覆盖所有区间」。按区间右端点升序，每次在最早右端点处放基站，覆盖所有含该点的区间，删去已覆盖区间重复。
+
+\key{正确性（交换论证）}：设贪心首个基站放在最早右端点 $r$（属于区间 $I$）。任取最优解，其中必有某点 $p\in I$ 覆盖 $I$，且 $p\le r$（$r$ 是 $I$ 的右端点）。把 $p$ 移到 $r$：凡被 $p$ 覆盖的区间，其右端点 $\ge r$（因 $r$ 最早）且左端点 $\le p\le r$，故仍被 $r$ 覆盖。移动后覆盖集合不减少、点数不变，仍最优。对剩余区间归纳即得贪心最优。
+
+\subsection{（3）生产储存}
+\key{做法}：每月生产成本 $c_i$、储存成本 1、供应量 $y_i$。第 $i$ 月的需求由之前「生产成本 $+$ 储存月数」即 $c_j+(i-j)$ 最小的月份 $j$ 生产。例 $c=(2,5,3),y=(2,4,5)$：第 1 月产 6（供第 1、2 月），第 3 月产 5，总成本 $4+12+15=31$。
+
+\key{正确性（交换论证）}：第 $i$ 月单位产品若由月份 $j$ 供应，实际成本为 $c_j+(i-j)$（生产 + 储存 $i-j$ 个月）。设最优解中第 $i$ 月某单位由非最便宜月份 $j'$ 供应，而 $j$ 更便宜（$c_j+(i-j)<c_{j'}+(i-j')$）。把该单位改由 $j$ 生产，成本下降且不违反任何约束（仓库容量无限、可储存）。逐单位替换至全由最便宜月份供应，总成本不增，故贪心最优。
+
+\subsection{（4）黑白点配对}
+\key{做法}：直线 $2n$ 个点 $n$ 白 $n$ 黑，相邻距离 1，白黑配对使连线总长最小。将白点、黑点各按位置排序，第 $i$ 个白点配第 $i$ 个黑点。
+
+\key{正确性（交换论证）}：只需证不存在交叉配对更优。设白点 $w_1<w_2$、黑点 $b_1<b_2$。交叉配对 $(w_1,b_2),(w_2,b_1)$ 的长度 $|w_1-b_2|+|w_2-b_1|$ 与顺序配对 $|w_1-b_1|+|w_2-b_2|$ 比较：无论四点相对位置如何，顺序配对总长 $\le$ 交叉配对总长（绝对值不等式 / 排序不等式，同向配对和最小）。故消除一切交叉不增总长，顺序配对最优。
+
+\subsection{（5）作业调度（单位时间 + 截止收益）}
+\key{做法}：作业 $i$ 截止 $d_i$、收益 $p_i$、耗时 1。按 $p_i$ 从大到小排序，依次把作业安排到不超过 $d_i$ 的最晚空闲时间槽，找不到则放弃。可用并查集加速找空槽。
+
+\key{正确性（交换论证）}：按收益降序处理，设当前作业 $j$（收益 $p_j$）。若某最优解未选 $j$ 但选了某收益更低的作业 $k$（$p_k\le p_j$），且 $j$ 能被排入（存在不超 $d_j$ 的空槽），则用 $j$ 替换 $k$：把 $j$ 放到 $k$ 的时间槽（该槽 $\le d_k$，需验证 $\le d_j$，若不满足则用空槽），收益不减少。若最优解已选 $j$ 但排在较早槽，把它移到最晚空槽不影响其它作业。归纳可得与贪心一致的最优解，故贪心最优。
+
+\subsection{（6）硬币找零}
+\key{做法}：面值 25,10,5,1 美分，凑 3.33 美元。每次取不超过剩余金额的最大面值：$333=25{\times}13+5+1{\times}3$，共 17 枚（25 美分 13 枚、5 美分 1 枚、1 美分 3 枚）。
+
+\key{正确性（交换论证）}：美国币制满足「大额可由小额凑出时，用大额不更差」。设最优解中某处用了可由一枚大面值替代的小面值组合（如两枚 10 美分 + 一枚 5 美分 = 25 美分，或五枚 1 美分 = 5 美分），则替换后枚数减少，矛盾。具体地：任何 $\ge25$ 的部分用 25 美分不劣于用 10/5/1 凑；$\ge10$ 用 10 美分不劣于 5/1；$\ge5$ 用 5 美分不劣于 1。故每次取最大可行面值最优。（注：此性质依赖特定币制，一般币制贪心未必最优。）
+
+\section*{第 6 章　摊还分析}
+\section{一、基本概念}
+\key{摊还分析}：对一个数据结构执行 $n$ 个操作，有些代价高、有些低、有些中等，将所有操作的代价平摊到每个操作上。\key{不涉及概率}，不同于平均情况分析。
+
+\key{三种方法}：聚合分析、核算方法、势能方法。
+
+\section{二、聚合分析}
+\key{思想}：直接求 $n$ 个操作的总代价上界，再除以 $n$ 得每个操作的摊还代价。
+
+\subsection{栈的三种操作}
+操作代价：PUSH $=1$，POP $=1$，MULTIPOP$(s,k)=\min(s,k)$。
+
+\key{疑问}：MULTIPOP 最坏为 $n$，$n$ 个操作最坏是否 $O(n^2)$？
+
+\key{分析}：一个元素要么入栈要么出栈，空栈中 $n$ 个 PUSH/POP/MULTIPOP 操作的总代价最多与 PUSH 次数相当，即最多对 $n$ 个元素操作，故总代价 $O(n)$，摊还每个 $O(1)$。
+
+\subsection{二进制计数器（$k$ 位）}
+初始为 0，每次加 1，累加 $n$ 次。最坏单次代价 $k$，是否 $O(kn)$？
+
+\key{分析}：第 0 位翻转 $n$ 次，第 1 位翻转 $n/2$ 次，第 2 位翻转 $n/2^2$ 次……总翻转次数
+$$\sum_{i=0}^{k}\frac{n}{2^i}\le2n$$
+故总代价 $O(n)$，摊还每次 $O(1)$。
+
+\section{三、核算方法（记账法）}
+\key{思想}：给每个操作分配一个摊还代价（可与实际不同），多付的「存款」预付给后续操作，要求存款始终非负。
+
+\subsection{栈的三种操作}
+一个元素只有入栈后才能出栈，将代价全部放到 PUSH 上（预支付将来出栈的代价），出栈操作代价为 0。
+\begin{center}\scriptsize
+\begin{tabular}{lcc}
+\hline
+操作 & 实际代价 & 摊还代价\\
+PUSH & 1 & 2\\
+POP & 1 & 0\\
+MULTIPOP$(s,k)$ & $\min(s,k)$ & 0\\
+\hline
+\end{tabular}
+\end{center}
+PUSH 付 2：1 用于自身入栈，1 预付将来出栈。故 $n$ 个操作代价 $O(n)$。
+
+\subsection{二进制计数器}
+置位（0$\to$1）代价为 2（1 用于自身，1 预付将来复位），复位（1$\to$0）代价为 0。每次加 1 至多置位一次，故 $n$ 次累加代价 $O(2n)=O(n)$。
+
+\section{四、势能方法}
+\key{定义}：数据结构初始状态 $D_0$ 其势 $\Phi(D_0)$，第 $i$ 个操作后状态 $D_i$ 其势 $\Phi(D_i)$。第 $i$ 个操作的摊还代价 $\hat c_i$ 与真实代价 $c_i$：
+$$\recurrence{\hat c_i=c_i+\Phi(D_i)-\Phi(D_{i-1})}$$
+总摊还代价（望远镜求和）：
+$$\sum_{i=1}^{n}\hat c_i=\sum_{i=1}^{n}c_i+\Phi(D_n)-\Phi(D_0)$$
+要求 $\Phi(D_n)\ge\Phi(D_0)$（通常 $\Phi(D_0)=0$ 且势非负），则总摊还代价是总真实代价的上界。
+
+\subsection{栈的三种操作}
+定义势 $\Phi=$ 栈中元素个数。第 $i$ 个操作：
+\begin{itemize}
+\item PUSH：势差 $+1$，$\hat c=1+1=2$；
+\item POP：势差 $-1$，$\hat c=1-1=0$；
+\item MULTIPOP：势差 $-k'$，$\hat c=k'-k'=0$。
+\end{itemize}
+每种都是 $O(1)$，总代价 $O(n)$。
+
+\subsection{二进制计数器}
+定义势 $\Phi=$ 计数器中 1 的个数。设第 $i$ 次累加对 $t_i$ 个位复位，则真实代价 $1+t_i$（复位 $t_i$ 位 + 置位 1 位）。
+\begin{itemize}
+\item 若结果 $k$ 位全 0（前一次全 1）：势差 $=-t_i=-k$；
+\item 否则：势差 $=1-t_i$。
+\end{itemize}
+无论哪种情况：
+$$\hat c_i=c_i+\Phi(D_i)-\Phi(D_{i-1})\le(1+t_i)+(1-t_i)=2$$
+故每次累加摊还代价 $\le2$，总 $O(n)$。
+
+\section*{第 7 章　随机算法}
+\section{一、基本概念}
+\key{动机}：判断复杂函数 $f(x_1..x_n)$ 在区域 $D$ 是否恒为 0，难以数学化简。随机取点代入若 $\ne0$ 则判定不恒为 0；多次测试均为 0 则 $f\not\equiv0$ 概率很小。许多问题只有低效确定性算法，随机算法可快速获得相当可信的结果。
+
+\key{随机算法}：使用概率和统计方法在执行过程中对下一计算步骤作出随机选择的算法。优越性：算法简单、时间复杂性低，或兼而有之。
+
+\key{四类}：
+\begin{itemize}
+\item \key{随机数值算法}：数值问题，输出近似解，精确度与执行时间成正比；
+\item \key{Monte Carlo}：需求准确解，可能给出错误解，获得精确解概率与时间成正比；
+\item \key{Las Vegas}：一旦找到解必正确，找到解的概率与时间成正比，反复求解可使无效概率任意小；
+\item \key{Sherwood}：必求得正确解，消除最坏行为与特定实例的联系（确定性算法最坏与平均差别大时加入随机性）。
+\end{itemize}
+
+\key{分析目标}：平均时间复杂性（随机变量均值）、获得正确解/优化解的概率、解的精确度估计。
+
+\section{二、随机数值算法}
+\subsection{计算 $\pi$}
+半径 $r$ 圆及外切正方形，随机投 $n$ 点，$k$ 个落入圆内。落入概率 $\pi r^2/(4r^2)=\pi/4$，故 $k/n\approx\pi/4$，$\recurrence{\pi\approx4k/n}$。
+\begin{lstlisting}[style=pseudo]
+k = 0
+for i = 1 to n:
+  随机产生正方形中一点 (x, y)
+  if x^2 + y^2 <= 1: k = k + 1
+return 4k / n
+\end{lstlisting}
+时间 $O(n)$，精确度随 $n$ 增加而增加。
+
+\subsection{计算积分 $\int_a^b g(x)dx$}
+\key{强大数定律}：独立同分布随机变量 $\{s(x)\}$ 期望 $E(s(x))=a$，则 $\lim_{n\to\infty}\frac1n\sum s(x_i)=E(s(x))$。
+
+令 $f(x)=1/(b-a)$ 为均匀密度，$g(x)=s(x)f(x)$，则 $\int_a^b g(x)dx=E(s(x))=\lim\frac{b-a}{n}\sum g(x_i)$。
+\begin{lstlisting}[style=pseudo]
+R = 0
+for i = 1 to n:
+  随机产生 [a,b] 中点 x
+  R = R + g(x)
+return (b-a) * R / n
+\end{lstlisting}
+时间 $O(n)$，精确度随 $n$ 增加。
+
+\section{三、第 $k$ 小元素（Las Vegas）}
+\key{算法}：随机选 $A[i]=x$，其余 $n-1$ 个数与 $x$ 比较分为 $S_1(<x),S_2(=x),S_3(>x)$：
+\begin{itemize}
+\item $|S_1|\ge k$：调用 $\text{Select}(S_1,k)$；
+\item $|S_1|<k\le|S_1|+|S_2|$：第 $k$ 小即 $x$；
+\item 否则：调用 $\text{Select}(S_3,k-|S_1|-|S_2|)$。
+\end{itemize}
+
+\key{定理}：等概率随机取数时，比较次数期望值不超过 $4n$。
+
+\key{证明思路}：设 $C(n)$ 为期望比较次数。取到第 $j$ 小数：$j>k$ 时递归 $C(j-1)$；$j=k$ 直接返回；$j<k$ 时递归 $C(n-j)$。$C(i)$ 非减，$C(n)$ 在 $k=\lceil n/2\rceil$ 取最大。归纳法证 $C(n)\le4n$：$n=1$ 显然；设 $n<m$ 成立，证 $n=m$ 成立。
+
+\section{四、Sherwood 随机化}
+\key{过程}：问题已有平均性质较好的确定性算法但最坏情况效率不高时，引入随机数发生器（通常均匀分布）将其改为随机算法。
+
+\key{例}：快速排序每次选基准，小的放左大的放右递归。平均效率好，但若每次基准都是最小或最大则效率差。可随机预处理（洗牌）使输入均匀分布再运行，消除最坏行为与特定实例的联系。
+
+\section{五、判断字符串相等（Monte Carlo）}
+\key{场景}：$A$ 有长字符串 $x$（如 $10^6$ 位），$B$ 有 $y$，判断 $x=y$。先发长度，不等则 $\ne$；长度相等则取「指纹」比较。
+
+\key{指纹}：$x$ 二进制编码长度 $n$，$x<2^n$。取 $f(x)\equiv x\pmod p$，$p$ 是小于 $2n^2$ 的素数。$p$ 二进制长度 $O(\log n)$，传输量大大缩短。$n=10^6$ 时 $p<2\times10^{12}\approx2^{40.86}$，指纹不超过 41 位，节省约 2.5 万倍。取 $k$ 次指纹（每次不同素数），每次均相同则认为相等，误判率随 $k$ 增大趋于 0。
+
+\key{错判率}：$f(x)=f(y)$ 而 $x\ne y$ 为错误匹配。$f(x)=f(y)$ 的素数个数 $=$ 能整除 $|x-y|$ 的素数个数。
+\begin{itemize}
+\item 数论 1：$\pi(n)\approx n/\ln n$（小于 $n$ 的素数个数），故小于 $2n^2$ 的素数约 $n^2/\ln n$；
+\item 数论 2：$a\equiv b\pmod p$ 当且仅当 $p$ 整除 $|a-b|$；
+\item 数论 3：$a<2^n$ 则能整除 $a$ 的素数不超过 $\pi(n)$ 个。
+\end{itemize}
+$|x-y|<2^n$，故能整除它的素数 $\le\pi(n)$，错判率
+$$P_{fail}=\frac{\pi(n)}{\pi(2n^2)}\approx\frac1n$$
+取 5 次指纹错判率 $<1/10^{30}$（$n=10^6$ 时单次 $<1/10^6$）。
+
+\section{六、子串匹配}
+\key{问题}：判断 $Y$（长 $m$）是否为 $X$（长 $n$）的子串。例 $X=$「maintenance」，$Y=$「ten」在位置 4。
+
+\key{穷举}：匹配失败时目标串 $T$ 回溯、模式串 $P$ 从头开始，时间 $O(mn)$。
+
+\key{指纹法（Rabin-Karp）}：逐一比较 $X(j)=x_j..x_{j+m-1}$ 的指纹 $f(X(j))$ 与 $f(Y)$。$f(X(j+1))$ 可由 $f(X(j))$ 递推：
+$$f(X(j+1))=\big(2f(X(j))-(2^m\bmod p)x_j+x_{j+m}\big)\bmod p$$
+被余数都在 $p$ 附近，只需一两次加减法求余。出错概率：$Y\ne X(j)$ 但 $f(Y)=f(X(j))$ 时出错，$p$ 整除 $Z=\prod_j|Y-X(j)|<2^{mn}$，能整除 $Z$ 的素数 $\le\pi(mn)$，故 $P_{fail}=\pi(mn)/\pi(2mn^2)\approx1/n$。
+
+\key{KMP 算法}：预处理模式串 $P$ 的 next 数组。$next(j)$ 表示 $P[0..j-1]$ 中前缀与后缀相等的最大长度：
+$$next(j)=\begin{cases}-1&j=0\\k+1&\text{使 }p_0..p_k=p_{j-k-1}..p_{j-1}\text{ 的最大 }k\\0&\text{其他}\end{cases}$$
+\key{作用}：可滑过 $j-next(j)$ 位不用匹配。匹配失败时：$next=-1$ 则 $T$ 指针加 1、$P$ 指向 $p[0]$；$next=0$ 则 $P$ 指向 $p[0]$；$next=k+1$ 则 $P$ 指向 $p[k+1]$。
+
+\key{快速计算 next}：已知 $next(j)=x$，若 $p_x=p_j$ 则 $next(j+1)=x+1$；否则令 $next(x)=h$，若 $p_h=p_j$ 则 $next(j+1)=h+1$，否则继续直到找到或达 $next(0)=-1$。
+\begin{lstlisting}[style=pseudo]
+j = 0; k = -1; next[0] = -1
+while j < pLength:
+  if k == -1 or ch[j] == ch[k]:
+    j++; k++; next[j] = k
+  else:
+    k = next[k]
+\end{lstlisting}
+例：$P=$「cdabcdae」，$next=[-1,0,0,0,1,2,3,0,4]$（下标 0..8）。
+
+\section{七、最近点对随机算法}
+分治需 $O(n\log n)$，随机算法可达 \complexity{$O(n)$ 期望时间}。
+
+\key{网格}：以 $\delta$ 为尺寸构造网格（$\delta\ge$ 最近距离 $\delta^*$），以 $(\min x_i,\min y_j)$ 为最左下点向右上伸展。若最近点对一点落在 $\delta\times\delta$ 方格 $C_\delta$，则包含 $C_\delta$ 的 4 个 $2\delta\times2\delta$ 方格中至少一个同时含最近点对两点。
+
+\key{选 $\delta$}：随机取子集 $T$（$|T|=\sqrt n$），两两算距离求 $T$ 中最近点对距离 $\delta(T)$，以其为网格尺寸。用散列函数 $H(i,j,p)$（$p$ 为略小于 $cn$ 的素数）把点存入长为 $p$ 的散列表，找点数最多的方格。若点数 $\le\sqrt n$ 则算该格最近点距，否则一分为四递归拆分直至 $\le\sqrt n$。以所得 $\delta$ 构造网格，最近点对必落在某 $2\delta\times2\delta$ 方格中，计算所有方格内点对距离取最小。各步 $O(n)$，期望 $O(n)$。
+
+\section{八、素数测试}
+\key{RSA 背景}：公钥 $(n,e)$，$n=pq$（$p,q$ 大素数保密），$e$ 与 $(p-1)(q-1)$ 互质；私钥 $(n,d)$，$ed\equiv1\pmod{(p-1)(q-1)}$；加密 $C=M^e\bmod n$，解密 $M=C^d\bmod n$。关键是得到大素数，但判大数素性不易。$O(n)$ 算法对 $n=10^{60}$ 需 $10^{35}$ 年，不可接受。
+
+\key{快速幂 $a^m\bmod n$}：$m$ 二进制 $b_k..b_0$，从高位到低位，平方，遇 1 还要乘 $a$，每步求模。
+\begin{lstlisting}[style=pseudo]
+EXPMOD(a, m, n):
+  C = 1
+  for j = k to 0:
+    C = C^2 (mod n)
+    if b_j == 1: C = a * C (mod n)
+  return C
+\end{lstlisting}
+中间值不超过 $\max\{(n-1)^2,a(n-1)\}$。乘、取模视为常数则 $\Theta(\log m)=O(\log n)$；计入位操作则 $O(\log^4 n)$。手算例：$3^{13}\bmod 7$，$13=(1101)_2=8+4+1$，平方取模得 $3^1{\equiv}3,3^2{\equiv}2,3^4{\equiv}4,3^8{\equiv}2$，乘入为 1 的位：$2{\cdot}4{\cdot}3=24\equiv 3\pmod 7$。
+
+\key{Fermat 小定理}：$n$ 为素数、$0<a<n$ 则 $a^{n-1}\equiv1\pmod n$。逆否：$a^{n-1}\not\equiv1$ 则 $n$ 必为合数。但这是必要非充分条件——Carmichael 数（如 561,1105,1729）是合数却对任意 $a$ 都满足，分布稀但有无穷多个。
+
+\key{Miller 判定}：$W(a)$：$1<a<n$ 有 $a^{n-1}\not\equiv1\pmod n$，或 $1<\gcd(a^{m-1},n)<n$（$n-1=m\cdot2^q$，$m$ 奇）。$W(a)$ 成立则 $n$ 必为合数，$a$ 称证据数（witness）。证据数超过 $(n-1)/2$，随机选 $k$ 个答错概率 $<1/2^k$。
+
+\key{Miller-Rabin}：定理——$n$ 为素数、$0<x<n$，$x^2\equiv1\pmod n$ 则 $x=1$ 或 $x=n-1$。推论：$x^2\equiv1$ 但 $x\ne1,n-1$ 则 $n$ 是合数。
+\begin{lstlisting}[style=pseudo]
+x = a^m (mod n)          // n-1 = m * 2^q
+for i = 1 to q:
+  y = x^2 (mod n)
+  if y == 1 and x != n-1 and x != 1:
+    return "n 为合数"     // 非平凡平方根
+  x = y
+if x != 1: return "n 为合数"
+else: return "n 为素数"
+\end{lstlisting}
+总时间 $O(\log^3 n)$。奇合数的证据数至少一半（$\ge(n-1)/2$）。
+
+\key{示例}：Carmichael 数 561，$n-1=560=2^4\cdot35$（$q=4,m=35$）。选 $a=7$：$7^{35}\equiv241$，序列 $7^{35},7^{70},7^{140},7^{280},7^{560}\equiv241,298,166,67,1$。$x=7^{280}\equiv67$，$x^2\equiv1$ 且 $x\ne1,560$，故 561 是合数。
+
+\section*{第 8 章　NP 完全问题}
+\section{一、P 与 NP}
+\key{P 问题（Polynomial）}：多项式时间可解的问题。多项式时间 $O(n),O(\log n),O(n^c)$；非多项式时间 $O(2^n),O(n!)$。
+
+\key{NP 问题（Non-Deterministic Polynomial）}：多项式时间可验证一个解的问题。\key{所有 NP 问题都是判定问题}，回答 yes/no。
+
+\key{例：3CNF-SAT}：$n$ 个布尔变元，子句是 3 个文字（变元或其非）的析取，$m$ 个子句的合取。问合取范式可否为真？给定一组赋值，$O(n)$ 可判定，故属 NP。
+
+\key{例：$k$ 团}：图 $G$ 是否有 $k$ 团（$k$ 个两两有边的顶点集）？任取 $k$ 顶点验证两两有边 $O(n^2)$，属 NP。
+
+\key{例：Hamilton 路径}：是否存在经过所有顶点恰好一次的路径？给定顶点排列依次验证相邻有边 $O(n)$，属 NP。
+
+\key{最优化与判定对应}：最大团 $\leftrightarrow$ 是否有 $k$ 团。若判定问题多项式可解，可二分搜索找最优 $k$；反之解了最优化也就解了判定。
+
+\section{二、NP 完全问题}
+\key{定义}：问题 $A$ 是 NP 完全（NP-C）当：
+\begin{enumerate}
+\item $A\in$ NP（多项式时间可验证解）；
+\item 任意 $B\in$ NP 都有 $B\le_p A$（任意 NP 问题都可多项式时间归约到 $A$）。
+\end{enumerate}
+
+\key{意义}：
+\begin{itemize}
+\item 若某 NP-C 问题多项式可解，则所有 NP 问题均可多项式求解，从而 $P=NP$；
+\item 若证明某 NP 问题不存在多项式算法（即 $P\ne NP$），则所有 NP-C 问题都无多项式算法，NP-C $\cap P=\varnothing$。
+\end{itemize}
+故 NP-C 是 NP 中「最难的」。$P\ne NP$ 尚未证明，普遍认为 $P\ne NP$。
+\cheatimg[0.52\linewidth]{image-20261129160315681.jpg}
+
+\key{证明 $A$ 是 NP-C 两步}：
+\begin{enumerate}
+\item 证 $A$ 是 NP 问题（多项式时间可验证解）；
+\item 从已知 NP-C 问题 $A'$ 多项式时间归约到 $A$ 的一个实例 $A''$，证明 $A'$ 有解当且仅当 $A''$ 有解。
+\end{enumerate}
+
+\key{第一个 NP-C 问题}：CNF-SAT（Cook 定理，用非确定图灵机证明）。归约链：SAT $\to$ 3-SAT $\to$ 3-Dimensional Matching / Partition / Vertex Cover / Hamilton / Clique。
+
+\section{三、3CNF-SAT 是 NP 完全}
+\key{归约}：CNF-SAT $\le_p$ 3CNF-SAT。对每个子句按文字个数变换：
+\begin{itemize}
+\item $|C_i|=1$（$C_i=x_{i1}$）：加 2 个变元 $y_{i1},y_{i2}$，变为 4 个子句 $(x_{i1}\lor y_{i1}\lor y_{i2})\land(x_{i1}\lor y_{i1}\lor\bar y_{i2})\land(x_{i1}\lor\bar y_{i1}\lor y_{i2})\land(x_{i1}\lor\bar y_{i1}\lor\bar y_{i2})$；
+\item $|C_i|=2$：加 1 个变元 $y_{i1}$，变为 $(x_{i1}\lor x_{i2}\lor y_{i1})\land(x_{i1}\lor x_{i2}\lor\bar y_{i1})$；
+\item $|C_i|=3$：$C_i'=C_i$；
+\item $|C_i|>3$：加 $|C_i|-3$ 个变元，链式拆分 $(x_{i1}\lor x_{i2}\lor y_{i1})\land(\bar y_{i1}\lor x_{i3}\lor y_{i2})\land\cdots\land(\bar y_{i(|C_i|-3)}\lor x_{i(|C_i|-1)}\lor x_{i|C_i|})$。
+\end{itemize}
+\key{充要性}：原式可满足 $\iff$ 构造的 3CNF 可满足（新增变元可适当取值使等价）。
+
+\section{四、$k$ 团是 NP 完全}
+\key{归约}：3CNF-SAT $\le_p$ $k$ 团。构造：每个文字对应一个顶点；两顶点间有边当且仅当（1）文字不属同一子句，（2）文字不互补。令 $k=m$（子句数）。
+
+\key{必要性}：表达式可满足，每子句至少一个文字为 1，各取一个为 1 的文字对应顶点，它们来自不同子句且不互补，故两两有边，构成 $k$ 团。
+
+\key{充分性}：$k$ 团中顶点两两有边，同子句顶点无边，故 $k$ 点恰来自 $k$ 个不同子句。对顶点文字赋值（$x_i$ 赋 1、$\bar x_i$ 赋 0），因 $x_i$ 与 $\bar x_i$ 无边不会同时出现，赋值合法使表达式为 1。
+
+\section{五、顶点覆盖是 NP 完全}
+\key{顶点覆盖}：大小为 $k$ 的顶点集，使每条边至少一端点在其中。
+
+\key{归约}：3CNF-SAT $\le_p$ 顶点覆盖。构造：
+\begin{itemize}
+\item $n$ 个变元对应 $2n$ 个顶点（$x_i$ 与 $\bar x_i$），两者间有边；
+\item $m$ 个子句对应 $3m$ 个顶点，子句内 3 文字两两有边（构成 3 团）；
+\item 子句内文字与变元对应顶点间有边；
+\item 令 $k=n+2m$。
+\end{itemize}
+
+\key{必要性}：表达式可满足。变元顶点按赋值选 $n$ 个（$x_i=1$ 选 $x_i$，否则选 $\bar x_i$）；每子句至少一文字为 1，其与变元顶点的边已被覆盖，选剩下 2 个顶点共 $2m$ 个。合计 $n+2m$ 构成覆盖。
+
+\key{充分性}：有 $n+2m$ 覆盖。变元 $2n$ 顶点的 $n$ 条边至少需 $n$ 个顶点覆盖；$m$ 个 3 团至少需 $2m$ 个。故恰在变元选 $n$ 个（每边一个）、子句选 $2m$ 个（每句 2 个）。子句中不选的那个顶点与变元顶点的边须被变元侧覆盖，据此对变元赋值使表达式为真。
+
+\section{六、子集和是 NP 完全}
+\key{子集和}：数集 $A=\{a_1..a_n\}$ 与目标 $B$，是否有子集和为 $B$？例 $A=\{2,5,3,6,8,9,11\},B=13$，$A'=\{2,3,8\}$。
+
+\key{归约}：3CNF-SAT $\le_p$ 子集和。构造 $2(n+m)+1$ 个十进制数（每个 $n+m$ 位）：
+\begin{itemize}
+\item 前 $2n$ 个：$x_i$ 与 $\bar x_i$ 第 $i$ 位为 1；若出现在第 $j$ 个子句，第 $n+j$ 位为 1，其余 0；
+\item 中间 $2m$ 个：$g_j$ 与 $h_j$ 第 $n+j$ 位为 1；
+\item 目标 $B$：前 $n$ 位全 1、后 $m$ 位全 3（$1\ldots13\ldots3$）。
+\end{itemize}
+
+\key{必要性}：表达式可满足。$x_i$ 为真则把数 $x_i$ 放入子集，为假则放 $\bar x_i$。前 $n$ 位每位和为 1；第 $n+j$ 位和可能为 1/2/3，为 1 则 $g_j,h_j$ 都加入，为 2 则任加一个，为 3 则都不加，使后 $m$ 位每位和为 3。
+
+\key{充分性}：若干数和恰为 $1\ldots13\ldots3$。所有数加和每位最多 5 不进位。前 $n$ 位每位为 1 说明 $x_i,\bar x_i$ 恰取一个，据此赋值。后 $m$ 位每位为 3，即使 $g_j,h_j$ 都选也只贡献 2，必还有某 $x_i$ 或 $\bar x_i$ 在该子句为 1，故每子句可满足。
+
+\section*{第 9 章　近似算法}
+\section{一、基本概念}
+\key{动机}：许多实际问题是 NP-完全的，求解困难。输入规模小可指数穷举，否则用多项式算法近似。
+
+\key{近似算法}：给出优化问题近似优化解的算法，主要解决最大化/最小化问题。时间复杂度分析与传统算法一致；近似度用 Ratio Bound 与相对误差衡量。
+
+\key{Ratio Bound}：设 $A$ 为近似解，$OPT$ 为最优解，$B(n)$ 满足
+$$\max\Big\{\frac{A}{OPT},\frac{OPT}{A}\Big\}\le B(n)$$
+最大化问题为 $OPT/A$，最小化问题为 $A/OPT$。Ratio Bound 越大近似解越坏。
+
+\key{相对误差}：$\dfrac{|A-OPT|}{OPT}\le\varepsilon(n)$。
+
+\key{两者关系}：$\varepsilon(n)\le B(n)-1$。最小化问题 $\varepsilon=A/OPT-1=B(n)-1$；最大化问题 $\varepsilon=(OPT-A)/OPT=(B(n)-1)/B(n)\le B(n)-1$。求出 Ratio Bound 即求出相对误差。
+
+\section{二、顶点覆盖（近似比 2）}
+\key{问题}：无向图 $G=(V,E)$，求最小 $A\subseteq V$ 使每条边至少一端点在 $A$ 中。NP-完全。
+
+\key{近似算法}：随机选一条边 $(u,v)$，把 $u,v$ 都加入结果集，删除与 $u$ 或 $v$ 相连的所有边；重复直到无边。
+例：算法解 $\{b,c,e,f,d,g\}$（6 点），最优解 $\{b,c,d\}$（3 点）。
+
+\key{分析}：时间 $O(|E|)$，Ratio Bound 为 2。设选中边集 $E'$（无相邻边，即匹配），$A=2|E'|$。$OPT$ 必须覆盖 $E'$，且 $E'$ 中无邻接边，故 $OPT$ 至少含 $E'$ 每边一个端点，$|E'|\le|OPT|$，于是
+$$A=2|E'|\le2|OPT|\quad\Rightarrow\quad \frac{A}{OPT}\le2$$
+
+\section{三、集合覆盖（近似比 $\ln n+1$）}
+\key{问题}：全集 $U=\{1..n\}$，子集族 $S=\{s_1..s_m\}$，求最小 $A\subseteq S$ 使 $\bigcup_{s\in A}s=U$。
+
+\key{贪心}：每次迭代选择能覆盖最多未被覆盖元素的子集。例：最优解 $\{s_3,s_4,s_5\}$，近似解 $\{s_1,s_4,s_5,s_3\}$。
+
+\key{时间}：每次选择在 $|S|$ 个子集中判断覆盖数，一次选择算 $|S||U|$ 次，共选 $\min\{|S|,|U|\}$ 次，总 $|S||U|\min\{|S|,|U|\}$。
+
+\key{Ratio Bound 为 $\ln n+1$}：$OPT$ 每元素平均覆盖代价 $|OPT|/n$。首次迭代必有集合平均代价 $1/n_1\le|OPT|/n$。设第 $i$ 次迭代剩 $k_i$ 个元素未覆盖，则必有集合 $1/n_i\le OPT_i/k_i\le OPT/k_i$。算法总代价
+$$\sum_i\frac{n_i}{n_i}\le OPT\sum_{x=1}^{\infty}\frac1x\le|OPT|(\ln n+1)$$
+其中 $n_1/k_1=n_1/n$，$n_2/k_2=n_2/(n-n_1)$ 等。
+
+\section{四、旅行商问题（近似比 2）}
+\key{问题}：完全无向图，边权满足三角不等式 $C_{a,b}+C_{b,c}\ge C_{a,c}$，求边权和最小的 Hamilton 环。
+
+\key{近似算法}：先构造最小生成树，按先序遍历的顺序构造环（跳过已访问点）。
+
+\key{时间}：构造 MST $O(|V|^2)$，先序遍历 $O(|V|)$，总 $O(|V|^2)$。
+
+\key{Ratio Bound 为 2}：$OPT$ 环删一条边得生成树 $T$，故 $C(T_{\min})\le C(T)\le C(OPT)$。先序遍历对 $T_{\min}$ 所有边走 2 次，代价 $2C(T_{\min})$。按首次访问顺序构造的环 $A$ 是先序遍历的简化（三角不等式），故
+$$C(A)\le2C(T_{\min})\le2C(OPT)$$
+
+\section{五、线性规划}
+\key{形式}：$n$ 个变量、$m$ 个约束、线性目标函数，在约束下求最优目标值。
+例：$\min 5x_1+4x_2$，s.t. $5x_1+5x_2\ge15$，$x_1+3x_2\ge5$，$2x_1+x_2\ge5$。
+
+\key{求解方法}：Simplex（Dantzig 1947，实用广泛，最坏指数）；Ellipsoid（Khachiyan 1979，不实用，多项式）；Interior point（Karmarkar 1984，实用，多项式）。
+
+\key{整数规划是 NP 完全的，线性规划是多项式可解的}——故可将整数规划松弛为线性规划求近似。
+
+\section{六、顶点覆盖（LP 舍入，近似比 2）}
+\key{建模}：顶点 $v$ 权 $\omega(v)$，$x_v=1$ 表示 $v$ 在覆盖中。
+$$\min\sum_{v\in V}\omega_v x_v,\qquad x_u+x_v\ge1\ \forall(u,v)\in E,\qquad x_v\in\{0,1\}$$
+
+\key{松弛}：令 $x_v$ 可取浮点数 $[0,1]$，转为 LP 求最优解 $x_v^*$，若 $x_v^*\ge1/2$ 则令 $x_v=1$ 否则 0（四舍五入）。
+
+\key{近似比 2}：$x_u+x_v\ge1$ 故至少一个 $\ge1/2$，覆盖合法。设 LP 最优代价 $z$：
+$$z=\sum_v\omega_v x_v\ge\sum_{x_v\ge1/2}\omega_v x_v\ge\sum_{v\in A}\frac{\omega_v}{2}=\frac{\omega_A}{2}$$
+因 $OPT$ 是 LP 可能解，$\omega_{OPT}\ge z\ge\omega_A/2$，故 $\omega_A\le2\omega_{OPT}$。
+
+\section{七、集合覆盖（LP 舍入，近似比 $f$）}
+\key{建模}：每集合 $s$ 权 $c_s$，变量 $x_s$。
+$$\min\sum_{s}c_s x_s,\qquad \sum_{s\ni e}x_s\ge1\ \forall e\in U,\qquad 0\le x_s\le1$$
+
+\key{舍入}：令 $f$ 为元素在子集合中出现的最大频次。若 $x_s\ge1/f$ 则取 $s$。
+
+\key{近似比 $f$}：元素 $e$ 在 $s_1..s_f$ 中，$x_{s_1}+\cdots+x_{s_f}\ge1$ 故至少一个 $\ge1/f$，覆盖合法。
+$$z=\sum_s c_s x_s\ge\sum_{x_s\ge1/f}c_s x_s\ge\sum_{s\in A}\frac{c_s}{f}=\frac{c_A}{f}$$
+$c_{OPT}\ge z\ge c_A/f$，故 $c_A\le f\cdot c_{OPT}$。
+
+\section{八、子集和（FPTAS，近似比 $1+2\varepsilon$）}
+\key{问题}：正整数集 $S=\{x_1..x_n\}$ 与 $T$，最大化 $\sum_{x\in A}x$ 且 $\le T$。例 $S=\{3,4,5,7,10\},T=9$，$A=\{4,5\}$。
+
+\key{穷举}：$P_i=P_{i-1}\cup\{P_{i-1}+x_i\}$，每步删除大于 $T$ 的，$P_n$ 中最大值即答案，但长度指数级。
+
+\key{修剪 Trim$(P,\delta)$}：相差不超过 $\delta$ 的数只用一个表示。
+\begin{lstlisting}[style=pseudo]
+Trim(P, delta):
+  m = |P|; L = P; last = P[0]
+  for i = 2 to m:
+    if last*(1+delta) < P[i]:
+      把 P[i] 加入 L 末尾; last = P[i]
+  return L
+\end{lstlisting}
+例 $P=\langle10,11,12,15,20,21,22,23,24,29\rangle,\delta=0.1$，$L=\langle10,12,15,20,23,29\rangle$。
+
+\key{近似算法}：
+\begin{lstlisting}[style=pseudo]
+Approx(S, T, eps):
+  n = |S|; L0 = {0}
+  for i = 1 to n:
+    Li = Li-1 ∪ {Li-1 + xi}
+    Li = Trim(Li, eps/n)
+    从 Li 删除大于 T 的元素
+  return Ln 中最大值
+\end{lstlisting}
+
+\key{时间}：修剪后 $L_i$ 中 $z_{i+1}>z_i(1+\varepsilon/n)$，故 $z_1(1+\varepsilon/n)^k\le T$，$k\le\ln T/\ln(1+\varepsilon/n)$，$|L_i|\le2+n\ln T/\varepsilon$，是 $1/\varepsilon$ 的多项式。
+
+\key{近似比 $1+2\varepsilon$}：对 $P_i$ 中任意 $y$，$L_i$ 中存在 $z$ 使 $y/(1+\varepsilon/n)^i\le z\le y$（归纳证明）。设穷举最优 $y^*$、近似最优 $z^*$，则
+$$\frac{y^*}{z^*}\le\frac{y^*}{z}\le\Big(1+\frac{\varepsilon}{n}\Big)^n\le e^\varepsilon\le1+2\varepsilon\quad(\varepsilon<1)$$
+
+\section{九、经典习题}
+\key{（1）钢材切割（装箱）}：钢材长 1，需长度 $a_i\le1$ 的小钢条，求最少钢条数。用 First Fit / Next Fit 贪心：依次把每根小钢条放入当前剩余足够的钢条（或新开一根）。近似比：Next Fit 不超过 $2OPT$（相邻两钢条剩余和不足 1 故利用率高）。
+
+\key{（2）双机调度（List Scheduling）}：$n$ 个任务处理时间 $p_i$，两台机器，每次把任务分配给目前负载最轻的机器，求最长完成时间（makespan）的近似比。近似比 $3/2$：设最后完成的任务在负载轻的机器上开始时刻 $\le OPT$，其本身长度 $\le OPT$，故完成时间 $\le OPT+OPT/2\cdot$……标准结论 List Scheduling 为 $(2-1/m)$，双机即 $3/2$。
+
+\section*{第 10 章　网络流}
+\section{一、最大流问题}
+\key{问题}：有向图 $G=(V,E)$，边权表示容量，给定源点 $s$ 和汇点 $t$，求 $s$ 到 $t$ 可流过的最大流量。
+\cheatimg[0.60\linewidth]{image-20261205174526254.jpg}
+
+\key{简单想法的缺陷}：从源到汇找一条可行路径塞满流量，可能陷入局部最优（某些路径被占满后无法达到最大流）。
+
+\key{解决}：取消部分设置好的流——对一些设置好的流可能「反悔」，即允许反向退回流量。
+
+\section{二、残留网络}
+\key{定义}：某条边使用了多少流量，则其反方向设置多少可反悔的流量。残量容量：
+$$c_f(u,v)=\begin{cases}c(u,v)-f(u,v)&(u,v)\in E\ (\text{正向剩余})\\f(v,u)&(v,u)\in E\ (\text{反向可退})\end{cases}$$
+
+\key{正向残量边}：原边容量 $c$、当前流 $f$，还剩 $c-f$ 可继续推流（$c-f>0$ 时有边 $u\to v$）。
+
+\key{反向残量边（反悔边）}：当前已有 $f$ 从 $u$ 流向 $v$，允许以后退回（$f>0$ 时有边 $v\to u$，权值 $f$）。
+
+\key{增广路 $P$}：残量网络中从 $s$ 沿残量 $>0$ 的有向边到 $t$ 的简单路径。瓶颈容量 $\Delta=\min_{(u,v)\in P}c_f(u,v)$。
+
+\section{三、Ford-Fulkerson 算法}
+\key{思想}：在残留网络从源到汇找一条可行路径，塞满流量（沿增广路推流），重复直至无增广路。
+
+\key{步骤}：
+\begin{enumerate}
+\item \key{初始化}：总流量 $|f|=0$，初始残量网络与原图一样，反向边为 0；
+\item \key{找增广路}：在残量网络用 DFS/BFS 找 $s\to t$ 路径 $P$（反向边也可走，只要流量不为 0）；找不到则算法结束，返回当前总流量；
+\item \key{推流}：取瓶颈 $\Delta$，总流量加 $\Delta$；遍历 $P$ 上每条边：正向边残量 $c_f(u,v)\leftarrow c_f(u,v)-\Delta$，反向边残量 $c_f(v,u)\leftarrow c_f(v,u)+\Delta$（正反向按走的方向定）；
+\item \key{循环}：回到第 2 步继续找下一条增广路。
+\end{enumerate}
+
+\key{缺陷}：若每次都经过权值为 1 的边（如容量 $10^6$ 的图中间夹一条容量 1 的边），增广次数可达流量级别，时间复杂度很高（伪多项式）。
+
+\section{四、Edmonds-Karp 算法}
+\key{改进}：Ford-Fulkerson 方法 + 用 \key{BFS}（广度优先）寻找增广路，每次找边数最少的增广路。
+
+\key{复杂度}：\complexity{$O(VE^2)$}（增广次数 $O(VE)$，每次 BFS $O(E)$），避免了 Ford-Fulkerson 的退化情况。
+
+\section{五、最小费用最大流}
+\key{问题}：每条边除容量外还有单位费用，求最大流的同时使总费用最小。
+
+\key{建模}：边上 $(c/b)$ 表示（容量/单位费用）。残留网络记录容量，费用网络记录单位费用（反向边费用取负）。
+
+\key{思路}：在残量网络中找\key{费用最小}的增广路（而非任意增广路）推流。因存在负费用边，需用 Bellman-Ford（或 SPFA）求最短（费用最低）路径，不能用 Dijkstra。
+
+\key{过程}：每次在费用网络中用 Bellman-Ford 找 $s\to t$ 最小费用路径，按瓶颈推流并更新残量（正向减、反向加，费用反向取负），直至无增广路达到最大流且费用最小。
+
+\section{六、最短路径 Bellman-Ford}
+\key{适用}：含负权边的单源最短路径（最小费用最大流的费用网络含负费用边）。
+
+\key{思想}：对所有边松弛 $V-1$ 轮，每轮尝试用每条边更新 $dist[v]=\min(dist[v],dist[u]+w(u,v))$。若第 $V$ 轮仍能松弛则存在负环。
+
+\key{复杂度}：$O(VE)$。
+
+\section{七、二分图匹配（匈牙利算法）}
+\key{提出}：匈牙利数学家 Edmonds 于 1965 年提出。
+\cheatimg[0.42\linewidth]{image-20261205181430302.jpg}
+
+\key{概念}：
+\begin{itemize}
+\item \key{匹配边/未匹配边}：已在匹配中的边 / 不在匹配中的边；
+\item \key{匹配点/未匹配点}：已被匹配的顶点 / 未匹配的顶点；
+\item \key{增广路径}：从未匹配点开始，按未匹配边、匹配边交替的模式找到一条以未匹配点结束的路径。
+\end{itemize}
+
+\key{核心操作}：将增广路径上的匹配边与未匹配边互换（已匹配边断开、未匹配边变匹配），匹配数加 1。不断寻找增广路径直至找不到，即得最大匹配。
+
+\key{算法步骤}：依次遍历左部每个顶点 $u\in L$，尝试为 $u$ 寻找匹配：
+\begin{enumerate}
+\item 清空本轮右部访问标记 visited（防本轮 DFS 绕死循环）；
+\item 枚举与 $u$ 相连的每个右部点 $v\in R$：
+\begin{itemize}
+\item 本轮已访问过 $v$ 则跳过，否则标记 visited$[v]$；
+\item \key{情况 A（直接配对）}：$v$ 未匹配，直接 $match[v]=u$，匹配数 $+1$，返回真；
+\item \key{情况 B（协商换伴）}：$v$ 已匹配给 $u'=match[v]$，递归 $dfs(u')$ 问 $u'$ 能否换邻居：能则把 $v$ 让给 $u$，否则试下一邻居；
+\end{itemize}
+\item 枚举完仍无法匹配则无增广路，永远跳过 $u$（已匹配成功的点不会变回未匹配）。
+\end{enumerate}
+
+\key{复杂度}：$O(VE)$（每左部点一次 DFS，每次 $O(E)$）。
+
+\section*{第 11 章　在线算法}
+\section{一、基本概念}
+\key{与离线算法对比}：前面的算法在执行之前已知整个输入数据；实际应用存在不满足此条件的情况，如磁盘调度、操作系统页面调度、数据流（Data streams）。在线算法只能根据已到达的信息逐步决策。
+
+\key{竞争比（$\alpha$-competitive）}：设在线算法代价为 $A$，离线最优算法代价为 $OPT$，若存在非负常数 $\alpha$ 和 $c$ 使得
+$$\recurrence{A\le\alpha\cdot OPT+c}$$
+则称 $\alpha$ 为该在线算法的竞争比。当竞争比不可能再改进时，称其为最优在线算法。
+
+\key{理解}：竞争比衡量最坏情况下在线算法比离线最优差多少倍，$\alpha$ 越小越好；$c$ 为与输入长度无关的常数。
+
+\section{二、摘麦穗问题（秘书问题）}
+\key{问题}：$n$ 只麦穗，最大麦穗出现在任何位置概率均等，只能摘一枝且不能回头，如何摘下最大的麦穗？离线算法知道所有情况，正确率 100\%；在线算法只知走过的麦穗。
+
+\key{在线算法 A}：边走边观察前一半的麦穗，记下最大的；过半后，摘下第一个更大的麦穗。
+
+\key{定理}：算法 A 有至少 \key{25\%} 的概率摘到最大麦穗。
+
+\key{证明}：设 $Y_1$ 为最大麦穗、$Y_2$ 为第二大麦穗。摘下最大麦穗 $\iff$ $Y_2$ 在前一半且 $Y_1$ 在后一半（这样前半记下第二大，后半第一个更大的就是最大）。两者位置独立，各 $1/2$ 概率，故
+$$P=\frac12\times\frac12=\frac14=25\%$$
+
+\key{推广}：观察前 $r-1$ 只后记下最大，从第 $r$ 只开始摘第一个更大的。摘下最大麦穗的概率
+$$P_r=\sum_{i=r}^{n}\frac{r-1}{i-1}\cdot\frac1n=\frac{r-1}{n}\sum_{i=r}^{n}\frac{1}{i-1}$$
+（第 $i$ 只被选中要求前 $i-1$ 只中最大者在前 $r-1$ 只中，概率 $\frac{r-1}{i-1}$；第 $i$ 只最大概率 $1/n$。）取 $r\approx n/e$ 时 $P_r\to1/e\approx36.8\%$，优于 25\%。
+
+\section{三、牛寻路问题}
+\key{问题}：长栅栏上只有一个缺口，牛不知缺口在哪，如何快速找到？
+
+\key{在线算法}：令 $d=1,side=\text{Right}$；重复：向 $side$ 方向走 $d$ 距离，若发现缺口则终止，否则回到原点，$d\leftarrow2d$，$side$ 换向。
+
+\key{最坏情况}：差一点点（$\varepsilon$）就到缺口却刚调转方向时最坏。设进行了 $i$ 次 $d$ 翻倍，最优解仅需走 $2^i+\varepsilon$。
+
+\key{分析}：在线算法走过的总距离为各次往返之和（几何级数），与最优距离之比有界，竞争比为常数（约 9）。核心思想：指数增长的往返搜索保证不会比最优差太多。
+
+\section{四、滑雪橇租赁问题}
+\key{问题}：租雪橇一天 1 元，买要 $T$ 元，不知雪何时融化，每天早晨决定租还是买，如何支出最小？
+
+\key{离线算法}：已知剩余天数。若剩余天数 $<T$ 则每天租，否则一开始就买。$C_{OPT}(L)=\min(L,T)$。
+
+\key{在线算法}：在前 $k$ 天租，第 $k+1$ 天买，需确定 $k$ 使开支最小。
+
+\subsection{土豪在线算法（第一天就买）}
+$C_{ON}(L)=T$。最坏情况 $L=1$：$C_{OPT}(1)=1$，$C_{ON}(1)=T$。$L>1$ 时 $C_{OPT}>1$ 而 $C_{ON}=T$。故
+$$\forall k,\quad C_{ON}(k)\le T\cdot C_{OPT}(k)$$
+该策略具有 \key{$T$-competitive}。
+
+\subsection{租到第 $T+1$ 天再买}
+\key{结论}：该策略具有 \key{2-competitive}。
+
+\key{证明}：分两种情况取最大比值：
+\begin{itemize}
+\item $L\le T$：一直租，$C_{ON}=C_{OPT}=L$，比值 1；
+\item $L>T$：已付 $T$ 租金又花 $T$ 买，$C_{ON}=2T$，$C_{OPT}=T$，比值 2。
+\end{itemize}
+最坏情况发生在第 $T+1$ 天是最后一天。故 $\max\{1,2\}=2$，花费不超过离线最优的 2 倍。
+
+\key{拓展}：多家商店租赁/购买价格各不同，决策何时从哪家买（SIGMETRICS 2014）。
+
+\section{五、公交还是走路}
+\key{问题}：坐接驳车需 $B=10$ 分钟，走路需 $F=30$ 分钟，等车时间不可预测，如何回学校用时最短？
+
+\key{离线}：已知车 $F-B=20$ 分钟内到则等，20 分钟后到则走。
+
+\key{在线策略}：先等车 $F-B=20$ 分钟，没等到就走。
+\begin{itemize}
+\item 情况 1：车 20 分钟内到，乘车回，策略最优；
+\item 情况 2：等 20 分钟后走回，用 $2F-B=50$ 分钟，最优 $OPT=F=30$ 分钟，比例 $2-B/F$。
+\end{itemize}
+竞争比 $2-B/F=2-10/30=5/3$。
+
+\section{六、页面调度问题}
+\key{问题}：高速缓存可放 $k$ 个页面，低速内存有多个页面。给定请求序列 $\langle p_1..p_n\rangle$，缓存占满出现缺页时，选择哪个页面与低速内存页面交换，使缺页次数最少。
+
+\subsection{LIFO（后进先出）}
+将最后放入缓存的页面交换出去。\key{不是 $\alpha$-competitive}。
+反例：请求序列 $\langle a,b,a,b,a,b\rangle$，缓存 $x_1..x_k$ 不含 $a,b$。LIFO 中每次 $a$ 被交换进马上又被交换出，$b$ 也一样，每次都缺页；而 OPT 只需将 $a,b$ 与缓存中 2 页面交换一次。缺页次数之比无固定上界。
+
+\subsection{LFU（最少访问）}
+将缓存中访问次数最少的页面交换出去。\key{不是 $\alpha$-competitive}。
+反例：同上序列，缓存页面访问次数均大于 1 且不含 $a,b$。LFU 中 $a,b$ 因次数低被反复换出，每次缺页；OPT 仍只交换 2 次。
+
+\subsection{LRU（最旧访问）}
+将缓存中最早访问（最久未用）的页面交换出去。\key{是 $k$-competitive}。
+
+\key{示例}：$k=3$，请求 $\langle4,3,4,2,3,1,4,2\rangle$，LRU 缓存变化：$4\to43\to34\to342\to423\to231\to314\to142$。
+
+\key{证明思路}：将 LRU 调度分为多个阶段 $\langle s_1..s_m\rangle$，第 1 阶段缺页数不多于 $k$，后面所有阶段缺页数等于 $k$。只要证明 OPT 每阶段至少交换 1 次，即得 $k$-competitive——否则第 $i$ 阶段 OPT 所有页面都在 cache 中，则 LRU 不可能缺页数等于 $k$ 次。
+
+\key{对比小结}：LIFO、LFU 可能比最优差得没有固定上限；LRU 虽不总是最优，但有 $k$ 倍的最坏情况代价保证。
+
+\section*{第 12 章　搜索}
+\section{一、树的搜索}
+\key{思想}：很多问题可表示为树，用树搜索算法求解。通过不断地为赋值集合分类来建立树。
+
+\key{CNF-SAT}：$n$ 个布尔变元逐层赋值（$x_1=1/0$，再 $x_2=1/0$……）构成分支树。
+
+\key{8 数码问题}：输入 8 个编号小方块的魔方，输出移动系列使魔方达到目标状态。每个状态为一个节点，移动产生子节点。
+
+\key{汉密尔顿环}：沿 $n$ 条边经过每个节点一次并回到起点的环。从起点逐层扩展未访问节点构成搜索树。
+
+\section{二、基本搜索策略}
+\subsection{广度优先搜索（BFS）}
+\begin{enumerate}
+\item 构造由根组成的队列 $Q$；
+\item 若 $Q$ 的第一个元素 $x$ 是目标节点则停止；
+\item 从 $Q$ 删除 $x$，把 $x$ 的所有子节点加入 $Q$ 末尾；
+\item 若 $Q$ 空则失败，否则转 2。
+\end{enumerate}
+\key{特点}：逐层扩展，先找到的解深度最浅（边数最少），但空间开销大。
+
+\subsection{深度优先搜索（DFS）}
+\begin{enumerate}
+\item 构造由根构成的单元素栈 $S$；
+\item 若 Top$(S)$ 是目标节点则停止；
+\item Pop$(S)$，把 Top$(S)$ 的所有子节点压入栈顶；
+\item 若 $S$ 空则失败，否则转 2。
+\end{enumerate}
+\key{特点}：沿一条路径深入，空间开销小，但可能陷入深枝而漏掉浅层解。
+
+\key{应用}：子集合和（$S=\{7,5,1,2,10\}$ 找子集和为 9）、汉密尔顿环均可用 DFS/BFS 在搜索树上求解。
+
+\section{三、搜索策略的优化}
+\subsection{爬山法（Hill Climbing）}
+\key{思想}：优化的深度优先搜索。遇到多个节点可扩展时，用贪心方法确定搜索方向，使用启发式测度排序节点扩展顺序。
+
+\key{启发式测度}：8-Puzzle 中 $f(n)=W(n)$，$W(n)$ 为节点 $n$ 中处于错误位置的方块数。例：某状态方块 1、2、8 错位则 $f(n)=3$。
+
+\key{算法}：
+\begin{enumerate}
+\item 构造由根组成的单元素栈 $S$；
+\item 若 Top$(S)$ 是目标节点则停止；
+\item Pop$(S)$；
+\item $S$ 的子节点按启发测度由大到小顺序压入 $S$（测度小的先弹出扩展）；
+\item 若 $S$ 空则失败，否则转 2。
+\end{enumerate}
+
+\subsection{Best-First 策略}
+\key{思想}：结合深度优先和广度优先的优点，根据评价函数，在目前产生的所有节点中选择具有最小评价函数值的节点扩展。
+
+\key{算法}：
+\begin{enumerate}
+\item 用评价函数构造堆 $H$，初始为根组成的单元素堆；
+\item 若 $H$ 的根 $r$ 是目标节点则停止；
+\item 从 $H$ 删除 $r$，把 $r$ 的子节点插入 $H$；
+\item 若 $H$ 空则失败，否则转 2。
+\end{enumerate}
+
+\subsection{分支界限法（Branch and Bound）}
+\key{三要素}：产生分支的机制（用前面任一策略）；产生一个界限（可通过发现可能解）；进行分支界限搜索，剪除不可能产生优化解的分支。
+
+\key{应用}：0/1 背包、人员分配、旅行商问题等优化问题。
+
+\section{四、人员分配问题}
+\key{问题}：人 $P=\{P_1..P_n\}$（$P_1<\cdots<P_n$），工作 $J=\{J_1..J_n\}$（偏序集），代价矩阵 $[C_{ij}]$ 为 $P_i$ 做 $J_j$ 的代价。求分配矩阵 $[X_{ij}]$ 使 $\sum C_{ij}X_{ij}$ 最小，每人一工作、不同人不同工作，且满足偏序 $f(P_i)\le f(P_j)\Rightarrow P_i\le P_j$。
+
+\key{拓朴排序}：偏序集 $(S,\le)$ 的拓朴序列 $\langle s_1..s_n\rangle$ 满足 $s_i\le s_j\Rightarrow s_i$ 排在 $s_j$ 前。可能解 $P_1\to J_{k_1},\ldots,P_n\to J_{k_n}$ 中 $J_{k_1}..J_{k_n}$ 必是一个拓朴排序序列。
+
+\key{拓朴序列树生成}：
+\begin{enumerate}
+\item 生成树根 root；
+\item 选择偏序集中没有前序元素的所有元素作为 root 子节点；
+\item 对 root 每个子节点 $v$：$S=S-\{v\}$，把 $v$ 作为根递归处理 $S$。
+\end{enumerate}
+
+\key{解代价下界}：把代价矩阵某行（列）各元素减去同一个数不影响优化解。每行（列）减去该行（列）最小数，使每行每列至少一个零且其余非负。\key{每行（列）减去的数的和即为解的下界}。
+例：减 $12,26,3,10,3$，下界 $=12+26+3+10+3=54$。
+
+\key{分支界限搜索（爬山法）}：
+\begin{enumerate}
+\item 建立根节点，权值为解代价下界；
+\item 用爬山法类似拓朴序列树生成，每产生一节点，其权值为加工后代价矩阵对应元素加父节点权值；
+\item 一旦发现可能解，将其代价作为界限，循环进行分支界限搜索：剪掉不能导致优化解的子解，用爬山法继续扩展新增节点，直至发现优化解。
+\end{enumerate}
+
+\section{五、旅行商问题（分支界限）}
+\key{问题}：无向连通图，每对节点间有非负加权边，求经过每个节点一次并返回起点的最小代价路径。
+
+\key{根节点下界}：对代价矩阵每行（列）减最小数，减去的数之和为下界。例：$L.B=96$。
+
+\key{分支}：选择使子节点代价下界增加最小的划分边（如 $(4,6)$），左子节点为包括该边的所有解集合，右子节点为不包括该边的所有解集合。
+
+\key{左子节点（包括边）}：删除该边对应的行和列，反向边置 $\infty$（防子环），再对不含 0 的行（列）减最小数，累加下界。例：第 5 行减 3，下界 $96+3=99$。
+
+\key{右子节点（不包括边）}：把该边代价置 $\infty$，再对不含 0 的行（列）减最小数。例：第 4 行减 32，下界 $96+32=128$。
+
+\key{标准 4 步流程}：
+\begin{enumerate}
+\item \key{行列归约}：对角线置 $\infty$，行减行最小、不含 0 的列减列最小，减数之和 $=$ 初始下界 $L.B$（例 $L.B=96$）；
+\item \key{选划分边 $(u,v)$}：对各 0 位置算惩罚值 $=$ 同行其余最小 $+$ 同列其余最小，选\key{惩罚值最大}的 0 边；
+\item \key{左右分支}：右（不含 $(u,v)$）置 $C[u,v]=\infty$ 并归约，$L.B_{\text{右}}=L.B_{\text{父}}+\text{惩罚}$；左（含 $(u,v)$）删第 $u$ 行第 $v$ 列、反向边 $C[v,u]=\infty$（防小环），复查不含 0 的行列再归约，$L.B_{\text{左}}=L.B_{\text{父}}+\text{新归约和}$；
+\item \key{扩展与剪枝}：优先扩展最小 $L.B$；拼出完整回路得上界 $U.B$（例 $1{-}4{-}6{-}7{-}3{-}5{-}2{-}1$ 代价 126），剪掉所有 $L.B\ge U.B$ 分支（如右子树 $128>126$）。
+\end{enumerate}
+\cheatimgpair{image-20261210204448490.jpg}{image-20261210204558479.jpg}
+
+\section{六、A* 算法}
+\key{基本思想}：
+\begin{enumerate}
+\item 使用 Best-first 策略搜索树；
+\item 节点 $n$ 的代价函数 $f(n)=g(n)+h(n)$，$g(n)$ 是从根到 $n$ 的路径代价，$h(n)$ 是从 $n$ 到某目标节点的优化路径代价的估计；
+\item 对所有 $n$，$h(n)\le h^*(n)$（可采纳性/不高估）；
+\item 当选择到的节点是目标节点时算法停止，返回优化解。
+\end{enumerate}
+
+\key{代价函数}：$g(n)=$ 根到 $n$ 的代价；$h^*(n)=n$ 到目标的优化路径代价（未知，用 $h(n)$ 估计）；$f^*(n)=g(n)+h^*(n)$。因 $h(n)\le h^*(n)$，故 $f(n)=g(n)+h(n)\le f^*(n)$。
+
+\key{最优性证明}：设 $t$ 为选中目标节点，$n$ 为任意扩展节点。
+\begin{enumerate}
+\item Best-first：$f(t)\le f(n)$；
+\item 可采纳性：$f(t)\le f(n)\le f^*(n)$；
+\item $\{f^*(n)\}$ 中必有优化解代价 $f^*(s)$，故 $f(t)\le f^*(s)$；
+\item $t$ 是目标 $h(t)=0$，$f(t)=g(t)\le f^*(s)$；
+\item $g(t)$ 是可能解，$g(t)\ge f^*(s)$，故 $f(t)=g(t)=f^*(s)$ 为优化解。
+\end{enumerate}
+
+\key{终止注意}：\key{不是一看到 $T$ 就立刻停}，必须等 $T$ 成为所有待扩展节点里 $f$ 最小的那个才停。
+
+\key{最短路径示例}：$h(n)$ 取节点出边最小权值（必不高估），$h(T)=0$。$S$ 扩展得 $V_1(4),V_2(5),V_3(6)$；依次扩展最小 $f$ 节点 $V_1\to V_2\to V_4$，得 $T$ 的 $f=g=7$，待所有 $f<7$ 节点扩展完后 $T$ 最小而终止，最短路 $S{\to}V_1{\to}V_4{\to}T=7$。
+\cheatimgpair{image-20261210210150051.jpg}{image-20261210210201671.jpg}
+\cheatimgpair{image-20261210210215622.jpg}{image-20261210210225690.jpg}
+\cheatimg[0.58\linewidth]{image-20261210210235879.jpg}
+
+\end{multicols*}
+\end{document}

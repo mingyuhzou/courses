@@ -1,0 +1,138 @@
+\documentclass[8pt,landscape,a3paper]{extarticle}
+\usepackage[margin=6mm,top=8mm,bottom=6mm]{geometry}
+\usepackage{multicol}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{fontspec}
+\usepackage{xeCJK}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+\usepackage{tcolorbox}
+\usepackage{titlesec}
+\usepackage{listings}
+
+\setCJKmainfont{Songti SC}
+\setCJKsansfont{STHeiti}
+\setmainfont{Times New Roman}
+\setsansfont{Helvetica}
+\setmonofont{Menlo}
+
+\definecolor{seublue}{RGB}{0,51,102}
+\definecolor{seugold}{RGB}{180,140,0}
+\definecolor{lightblue}{RGB}{240,245,250}
+\definecolor{codegray}{RGB}{248,248,248}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\sffamily\bfseries 算法设计与分析 — \chaptertitle\ Cheat Sheet}
+\fancyhead[R]{\small\sffamily 东南大学计算机学院}
+\fancyfoot[C]{\small\sffamily 第 \thepage\ 页}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0pt}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0pt}
+\setlength{\columnsep}{4mm}
+\setlength{\columnseprule}{0.2pt}
+\setlength{\abovedisplayskip}{2pt}
+\setlength{\belowdisplayskip}{2pt}
+\setlength{\abovedisplayshortskip}{1pt}
+\setlength{\belowdisplayshortskip}{1pt}
+\setlist{nosep,leftmargin=*,topsep=0pt,partopsep=0pt,parsep=0pt,itemsep=0.5pt}
+
+\titleformat{\section}{\sffamily\bfseries\large\color{seublue}}{}{0pt}{}[\vspace{-2pt}\rule{\linewidth}{0.6pt}]
+\titlespacing*{\section}{0pt}{4pt}{2pt}
+\titleformat{\subsection}{\sffamily\bfseries\normalsize\color{seublue}}{}{0pt}{}
+\titlespacing*{\subsection}{0pt}{3pt}{1pt}
+\titleformat{\subsubsection}{\sffamily\bfseries\small\color{seublue}}{}{0pt}{}
+\titlespacing*{\subsubsection}{0pt}{2pt}{1pt}
+
+\newcommand{\key}[1]{\textbf{\color{seublue}#1}}
+\newcommand{\complexity}[1]{\textcolor{seugold}{\textbf{#1}}}
+\newcommand{\recurrence}[1]{\boxed{#1}}
+
+\lstdefinestyle{pseudo}{
+  basicstyle=\ttfamily\scriptsize,
+  backgroundcolor=\color{codegray},
+  frame=single,framerule=0.3pt,rulecolor=\color{seublue},
+  xleftmargin=2pt,xrightmargin=2pt,
+  aboveskip=2pt,belowskip=2pt,
+  breaklines=true,columns=fullflexible,
+  morekeywords={if,then,else,return,for,to,do,while,repeat,until,and,or,not}
+}
+
+\begin{document}
+\small
+\begin{multicols*}{4}
+\newcommand{\chaptertitle}{摊还分析}
+
+\section{一、基本概念}
+\key{摊还分析}：对一个数据结构执行 $n$ 个操作，有些代价高、有些低、有些中等，将所有操作的代价平摊到每个操作上。\key{不涉及概率}，不同于平均情况分析。
+
+\key{三种方法}：聚合分析、核算方法、势能方法。
+
+\section{二、聚合分析}
+\key{思想}：直接求 $n$ 个操作的总代价上界，再除以 $n$ 得每个操作的摊还代价。
+
+\subsection{栈的三种操作}
+操作代价：PUSH $=1$，POP $=1$，MULTIPOP$(s,k)=\min(s,k)$。
+
+\key{疑问}：MULTIPOP 最坏为 $n$，$n$ 个操作最坏是否 $O(n^2)$？
+
+\key{分析}：一个元素要么入栈要么出栈，空栈中 $n$ 个 PUSH/POP/MULTIPOP 操作的总代价最多与 PUSH 次数相当，即最多对 $n$ 个元素操作，故总代价 $O(n)$，摊还每个 $O(1)$。
+
+\subsection{二进制计数器（$k$ 位）}
+初始为 0，每次加 1，累加 $n$ 次。最坏单次代价 $k$，是否 $O(kn)$？
+
+\key{分析}：第 0 位翻转 $n$ 次，第 1 位翻转 $n/2$ 次，第 2 位翻转 $n/2^2$ 次……总翻转次数
+$$\sum_{i=0}^{k}\frac{n}{2^i}\le2n$$
+故总代价 $O(n)$，摊还每次 $O(1)$。
+
+\section{三、核算方法（记账法）}
+\key{思想}：给每个操作分配一个摊还代价（可与实际不同），多付的「存款」预付给后续操作，要求存款始终非负。
+
+\subsection{栈的三种操作}
+一个元素只有入栈后才能出栈，将代价全部放到 PUSH 上（预支付将来出栈的代价），出栈操作代价为 0。
+\begin{center}\scriptsize
+\begin{tabular}{lcc}
+\hline
+操作 & 实际代价 & 摊还代价\\
+PUSH & 1 & 2\\
+POP & 1 & 0\\
+MULTIPOP$(s,k)$ & $\min(s,k)$ & 0\\
+\hline
+\end{tabular}
+\end{center}
+PUSH 付 2：1 用于自身入栈，1 预付将来出栈。故 $n$ 个操作代价 $O(n)$。
+
+\subsection{二进制计数器}
+置位（0$\to$1）代价为 2（1 用于自身，1 预付将来复位），复位（1$\to$0）代价为 0。每次加 1 至多置位一次，故 $n$ 次累加代价 $O(2n)=O(n)$。
+
+\section{四、势能方法}
+\key{定义}：数据结构初始状态 $D_0$ 其势 $\Phi(D_0)$，第 $i$ 个操作后状态 $D_i$ 其势 $\Phi(D_i)$。第 $i$ 个操作的摊还代价 $\hat c_i$ 与真实代价 $c_i$：
+$$\recurrence{\hat c_i=c_i+\Phi(D_i)-\Phi(D_{i-1})}$$
+总摊还代价（望远镜求和）：
+$$\sum_{i=1}^{n}\hat c_i=\sum_{i=1}^{n}c_i+\Phi(D_n)-\Phi(D_0)$$
+要求 $\Phi(D_n)\ge\Phi(D_0)$（通常 $\Phi(D_0)=0$ 且势非负），则总摊还代价是总真实代价的上界。
+
+\subsection{栈的三种操作}
+定义势 $\Phi=$ 栈中元素个数。第 $i$ 个操作：
+\begin{itemize}
+\item PUSH：势差 $+1$，$\hat c=1+1=2$；
+\item POP：势差 $-1$，$\hat c=1-1=0$；
+\item MULTIPOP：势差 $-k'$，$\hat c=k'-k'=0$。
+\end{itemize}
+每种都是 $O(1)$，总代价 $O(n)$。
+
+\subsection{二进制计数器}
+定义势 $\Phi=$ 计数器中 1 的个数。设第 $i$ 次累加对 $t_i$ 个位复位，则真实代价 $1+t_i$（复位 $t_i$ 位 + 置位 1 位）。
+\begin{itemize}
+\item 若结果 $k$ 位全 0（前一次全 1）：势差 $=-t_i=-k$；
+\item 否则：势差 $=1-t_i$。
+\end{itemize}
+无论哪种情况：
+$$\hat c_i=c_i+\Phi(D_i)-\Phi(D_{i-1})\le(1+t_i)+(1-t_i)=2$$
+故每次累加摊还代价 $\le2$，总 $O(n)$。
+
+\end{multicols*}
+\end{document}

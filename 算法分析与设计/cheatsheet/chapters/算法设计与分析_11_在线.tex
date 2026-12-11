@@ -1,0 +1,158 @@
+\documentclass[8pt,landscape,a3paper]{extarticle}
+\usepackage[margin=6mm,top=8mm,bottom=6mm]{geometry}
+\usepackage{multicol}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{fontspec}
+\usepackage{xeCJK}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+\usepackage{tcolorbox}
+\usepackage{titlesec}
+\usepackage{listings}
+
+\setCJKmainfont{Songti SC}
+\setCJKsansfont{STHeiti}
+\setmainfont{Times New Roman}
+\setsansfont{Helvetica}
+\setmonofont{Menlo}
+
+\definecolor{seublue}{RGB}{0,51,102}
+\definecolor{seugold}{RGB}{180,140,0}
+\definecolor{lightblue}{RGB}{240,245,250}
+\definecolor{codegray}{RGB}{248,248,248}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\sffamily\bfseries 算法设计与分析 — \chaptertitle\ Cheat Sheet}
+\fancyhead[R]{\small\sffamily 东南大学计算机学院}
+\fancyfoot[C]{\small\sffamily 第 \thepage\ 页}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0pt}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0pt}
+\setlength{\columnsep}{4mm}
+\setlength{\columnseprule}{0.2pt}
+\setlength{\abovedisplayskip}{2pt}
+\setlength{\belowdisplayskip}{2pt}
+\setlength{\abovedisplayshortskip}{1pt}
+\setlength{\belowdisplayshortskip}{1pt}
+\setlist{nosep,leftmargin=*,topsep=0pt,partopsep=0pt,parsep=0pt,itemsep=0.5pt}
+
+\titleformat{\section}{\sffamily\bfseries\large\color{seublue}}{}{0pt}{}[\vspace{-2pt}\rule{\linewidth}{0.6pt}]
+\titlespacing*{\section}{0pt}{4pt}{2pt}
+\titleformat{\subsection}{\sffamily\bfseries\normalsize\color{seublue}}{}{0pt}{}
+\titlespacing*{\subsection}{0pt}{3pt}{1pt}
+\titleformat{\subsubsection}{\sffamily\bfseries\small\color{seublue}}{}{0pt}{}
+\titlespacing*{\subsubsection}{0pt}{2pt}{1pt}
+
+\newcommand{\key}[1]{\textbf{\color{seublue}#1}}
+\newcommand{\complexity}[1]{\textcolor{seugold}{\textbf{#1}}}
+\newcommand{\recurrence}[1]{\boxed{#1}}
+
+\lstdefinestyle{pseudo}{
+  basicstyle=\ttfamily\scriptsize,
+  backgroundcolor=\color{codegray},
+  frame=single,framerule=0.3pt,rulecolor=\color{seublue},
+  xleftmargin=2pt,xrightmargin=2pt,
+  aboveskip=2pt,belowskip=2pt,
+  breaklines=true,columns=fullflexible,
+  morekeywords={if,then,else,return,for,to,do,while,repeat,until,and,or,not}
+}
+
+\begin{document}
+\small
+\begin{multicols*}{4}
+\newcommand{\chaptertitle}{在线算法}
+
+\section{一、基本概念}
+\key{与离线算法对比}：前面的算法在执行之前已知整个输入数据；实际应用存在不满足此条件的情况，如磁盘调度、操作系统页面调度、数据流（Data streams）。在线算法只能根据已到达的信息逐步决策。
+
+\key{竞争比（$\alpha$-competitive）}：设在线算法代价为 $A$，离线最优算法代价为 $OPT$，若存在非负常数 $\alpha$ 和 $c$ 使得
+$$\recurrence{A\le\alpha\cdot OPT+c}$$
+则称 $\alpha$ 为该在线算法的竞争比。当竞争比不可能再改进时，称其为最优在线算法。
+
+\key{理解}：竞争比衡量最坏情况下在线算法比离线最优差多少倍，$\alpha$ 越小越好；$c$ 为与输入长度无关的常数。
+
+\section{二、摘麦穗问题（秘书问题）}
+\key{问题}：$n$ 只麦穗，最大麦穗出现在任何位置概率均等，只能摘一枝且不能回头，如何摘下最大的麦穗？离线算法知道所有情况，正确率 100\%；在线算法只知走过的麦穗。
+
+\key{在线算法 A}：边走边观察前一半的麦穗，记下最大的；过半后，摘下第一个更大的麦穗。
+
+\key{定理}：算法 A 有至少 \key{25\%} 的概率摘到最大麦穗。
+
+\key{证明}：设 $Y_1$ 为最大麦穗、$Y_2$ 为第二大麦穗。摘下最大麦穗 $\iff$ $Y_2$ 在前一半且 $Y_1$ 在后一半（这样前半记下第二大，后半第一个更大的就是最大）。两者位置独立，各 $1/2$ 概率，故
+$$P=\frac12\times\frac12=\frac14=25\%$$
+
+\key{推广}：观察前 $r-1$ 只后记下最大，从第 $r$ 只开始摘第一个更大的。摘下最大麦穗的概率
+$$P_r=\sum_{i=r}^{n}\frac{r-1}{i-1}\cdot\frac1n=\frac{r-1}{n}\sum_{i=r}^{n}\frac{1}{i-1}$$
+（第 $i$ 只被选中要求前 $i-1$ 只中最大者在前 $r-1$ 只中，概率 $\frac{r-1}{i-1}$；第 $i$ 只最大概率 $1/n$。）取 $r\approx n/e$ 时 $P_r\to1/e\approx36.8\%$，优于 25\%。
+
+\section{三、牛寻路问题}
+\key{问题}：长栅栏上只有一个缺口，牛不知缺口在哪，如何快速找到？
+
+\key{在线算法}：令 $d=1,side=\text{Right}$；重复：向 $side$ 方向走 $d$ 距离，若发现缺口则终止，否则回到原点，$d\leftarrow2d$，$side$ 换向。
+
+\key{最坏情况}：差一点点（$\varepsilon$）就到缺口却刚调转方向时最坏。设进行了 $i$ 次 $d$ 翻倍，最优解仅需走 $2^i+\varepsilon$。
+
+\key{分析}：在线算法走过的总距离为各次往返之和（几何级数），与最优距离之比有界，竞争比为常数（约 9）。核心思想：指数增长的往返搜索保证不会比最优差太多。
+
+\section{四、滑雪橇租赁问题}
+\key{问题}：租雪橇一天 1 元，买要 $T$ 元，不知雪何时融化，每天早晨决定租还是买，如何支出最小？
+
+\key{离线算法}：已知剩余天数。若剩余天数 $<T$ 则每天租，否则一开始就买。$C_{OPT}(L)=\min(L,T)$。
+
+\key{在线算法}：在前 $k$ 天租，第 $k+1$ 天买，需确定 $k$ 使开支最小。
+
+\subsection{土豪在线算法（第一天就买）}
+$C_{ON}(L)=T$。最坏情况 $L=1$：$C_{OPT}(1)=1$，$C_{ON}(1)=T$。$L>1$ 时 $C_{OPT}>1$ 而 $C_{ON}=T$。故
+$$\forall k,\quad C_{ON}(k)\le T\cdot C_{OPT}(k)$$
+该策略具有 \key{$T$-competitive}。
+
+\subsection{租到第 $T+1$ 天再买}
+\key{结论}：该策略具有 \key{2-competitive}。
+
+\key{证明}：分两种情况取最大比值：
+\begin{itemize}
+\item $L\le T$：一直租，$C_{ON}=C_{OPT}=L$，比值 1；
+\item $L>T$：已付 $T$ 租金又花 $T$ 买，$C_{ON}=2T$，$C_{OPT}=T$，比值 2。
+\end{itemize}
+最坏情况发生在第 $T+1$ 天是最后一天。故 $\max\{1,2\}=2$，花费不超过离线最优的 2 倍。
+
+\key{拓展}：多家商店租赁/购买价格各不同，决策何时从哪家买（SIGMETRICS 2014）。
+
+\section{五、公交还是走路}
+\key{问题}：坐接驳车需 $B=10$ 分钟，走路需 $F=30$ 分钟，等车时间不可预测，如何回学校用时最短？
+
+\key{离线}：已知车 $F-B=20$ 分钟内到则等，20 分钟后到则走。
+
+\key{在线策略}：先等车 $F-B=20$ 分钟，没等到就走。
+\begin{itemize}
+\item 情况 1：车 20 分钟内到，乘车回，策略最优；
+\item 情况 2：等 20 分钟后走回，用 $2F-B=50$ 分钟，最优 $OPT=F=30$ 分钟，比例 $2-B/F$。
+\end{itemize}
+竞争比 $2-B/F=2-10/30=5/3$。
+
+\section{六、页面调度问题}
+\key{问题}：高速缓存可放 $k$ 个页面，低速内存有多个页面。给定请求序列 $\langle p_1..p_n\rangle$，缓存占满出现缺页时，选择哪个页面与低速内存页面交换，使缺页次数最少。
+
+\subsection{LIFO（后进先出）}
+将最后放入缓存的页面交换出去。\key{不是 $\alpha$-competitive}。
+反例：请求序列 $\langle a,b,a,b,a,b\rangle$，缓存 $x_1..x_k$ 不含 $a,b$。LIFO 中每次 $a$ 被交换进马上又被交换出，$b$ 也一样，每次都缺页；而 OPT 只需将 $a,b$ 与缓存中 2 页面交换一次。缺页次数之比无固定上界。
+
+\subsection{LFU（最少访问）}
+将缓存中访问次数最少的页面交换出去。\key{不是 $\alpha$-competitive}。
+反例：同上序列，缓存页面访问次数均大于 1 且不含 $a,b$。LFU 中 $a,b$ 因次数低被反复换出，每次缺页；OPT 仍只交换 2 次。
+
+\subsection{LRU（最旧访问）}
+将缓存中最早访问（最久未用）的页面交换出去。\key{是 $k$-competitive}。
+
+\key{示例}：$k=3$，请求 $\langle4,3,4,2,3,1,4,2\rangle$，LRU 缓存变化：$4\to43\to34\to342\to423\to231\to314\to142$。
+
+\key{证明思路}：将 LRU 调度分为多个阶段 $\langle s_1..s_m\rangle$，第 1 阶段缺页数不多于 $k$，后面所有阶段缺页数等于 $k$。只要证明 OPT 每阶段至少交换 1 次，即得 $k$-competitive——否则第 $i$ 阶段 OPT 所有页面都在 cache 中，则 LRU 不可能缺页数等于 $k$ 次。
+
+\key{对比小结}：LIFO、LFU 可能比最优差得没有固定上限；LRU 虽不总是最优，但有 $k$ 倍的最坏情况代价保证。
+
+\end{multicols*}
+\end{document}

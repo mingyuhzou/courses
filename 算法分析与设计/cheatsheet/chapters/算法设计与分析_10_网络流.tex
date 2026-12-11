@@ -1,0 +1,161 @@
+\documentclass[8pt,landscape,a3paper]{extarticle}
+\usepackage[margin=6mm,top=8mm,bottom=6mm]{geometry}
+\usepackage{multicol}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{fontspec}
+\usepackage{xeCJK}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+\usepackage{tcolorbox}
+\usepackage{titlesec}
+\usepackage{listings}
+\usepackage{graphicx}
+\graphicspath{{imgs/}{../imgs/}}
+
+\setCJKmainfont{Songti SC}
+\setCJKsansfont{STHeiti}
+\setmainfont{Times New Roman}
+\setsansfont{Helvetica}
+\setmonofont{Menlo}
+
+\definecolor{seublue}{RGB}{0,51,102}
+\definecolor{seugold}{RGB}{180,140,0}
+\definecolor{lightblue}{RGB}{240,245,250}
+\definecolor{codegray}{RGB}{248,248,248}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\sffamily\bfseries 算法设计与分析 — \chaptertitle\ Cheat Sheet}
+\fancyhead[R]{\small\sffamily 东南大学计算机学院}
+\fancyfoot[C]{\small\sffamily 第 \thepage\ 页}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0pt}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0pt}
+\setlength{\columnsep}{4mm}
+\setlength{\columnseprule}{0.2pt}
+\setlength{\abovedisplayskip}{2pt}
+\setlength{\belowdisplayskip}{2pt}
+\setlength{\abovedisplayshortskip}{1pt}
+\setlength{\belowdisplayshortskip}{1pt}
+\setlist{nosep,leftmargin=*,topsep=0pt,partopsep=0pt,parsep=0pt,itemsep=0.5pt}
+
+\titleformat{\section}{\sffamily\bfseries\large\color{seublue}}{}{0pt}{}[\vspace{-2pt}\rule{\linewidth}{0.6pt}]
+\titlespacing*{\section}{0pt}{4pt}{2pt}
+\titleformat{\subsection}{\sffamily\bfseries\normalsize\color{seublue}}{}{0pt}{}
+\titlespacing*{\subsection}{0pt}{3pt}{1pt}
+\titleformat{\subsubsection}{\sffamily\bfseries\small\color{seublue}}{}{0pt}{}
+\titlespacing*{\subsubsection}{0pt}{2pt}{1pt}
+
+\newcommand{\key}[1]{\textbf{\color{seublue}#1}}
+\newcommand{\complexity}[1]{\textcolor{seugold}{\textbf{#1}}}
+\newcommand{\recurrence}[1]{\boxed{#1}}
+\newcommand{\cheatimg}[2][0.60\linewidth]{%
+  \par\smallskip\noindent\makebox[\linewidth][c]{\includegraphics[width=#1,height=22mm,keepaspectratio]{#2}}\par\smallskip
+}
+\newcommand{\cheatimgpair}[2]{%
+  \par\smallskip\noindent\makebox[\linewidth][c]{%
+    \includegraphics[width=0.47\linewidth,height=20mm,keepaspectratio]{#1}\hspace{2mm}%
+    \includegraphics[width=0.47\linewidth,height=20mm,keepaspectratio]{#2}%
+  }\par\smallskip
+}
+
+\lstdefinestyle{pseudo}{
+  basicstyle=\ttfamily\scriptsize,
+  backgroundcolor=\color{codegray},
+  frame=single,framerule=0.3pt,rulecolor=\color{seublue},
+  xleftmargin=2pt,xrightmargin=2pt,
+  aboveskip=2pt,belowskip=2pt,
+  breaklines=true,columns=fullflexible,
+  morekeywords={if,then,else,return,for,to,do,while,repeat,until,and,or,not}
+}
+
+\begin{document}
+\small
+\begin{multicols*}{4}
+
+\newcommand{\chaptertitle}{网络流}
+
+\section{一、最大流问题}
+\key{问题}：有向图 $G=(V,E)$，边权表示容量，给定源点 $s$ 和汇点 $t$，求 $s$ 到 $t$ 可流过的最大流量。
+\cheatimg[0.60\linewidth]{image-20261205174526254.jpg}
+
+\key{简单想法的缺陷}：从源到汇找一条可行路径塞满流量，可能陷入局部最优（某些路径被占满后无法达到最大流）。
+
+\key{解决}：取消部分设置好的流——对一些设置好的流可能「反悔」，即允许反向退回流量。
+
+\section{二、残留网络}
+\key{定义}：某条边使用了多少流量，则其反方向设置多少可反悔的流量。残量容量：
+$$c_f(u,v)=\begin{cases}c(u,v)-f(u,v)&(u,v)\in E\ (\text{正向剩余})\\f(v,u)&(v,u)\in E\ (\text{反向可退})\end{cases}$$
+
+\key{正向残量边}：原边容量 $c$、当前流 $f$，还剩 $c-f$ 可继续推流（$c-f>0$ 时有边 $u\to v$）。
+
+\key{反向残量边（反悔边）}：当前已有 $f$ 从 $u$ 流向 $v$，允许以后退回（$f>0$ 时有边 $v\to u$，权值 $f$）。
+
+\key{增广路 $P$}：残量网络中从 $s$ 沿残量 $>0$ 的有向边到 $t$ 的简单路径。瓶颈容量 $\Delta=\min_{(u,v)\in P}c_f(u,v)$。
+
+\section{三、Ford-Fulkerson 算法}
+\key{思想}：在残留网络从源到汇找一条可行路径，塞满流量（沿增广路推流），重复直至无增广路。
+
+\key{步骤}：
+\begin{enumerate}
+\item \key{初始化}：总流量 $|f|=0$，初始残量网络与原图一样，反向边为 0；
+\item \key{找增广路}：在残量网络用 DFS/BFS 找 $s\to t$ 路径 $P$（反向边也可走，只要流量不为 0）；找不到则算法结束，返回当前总流量；
+\item \key{推流}：取瓶颈 $\Delta$，总流量加 $\Delta$；遍历 $P$ 上每条边：正向边残量 $c_f(u,v)\leftarrow c_f(u,v)-\Delta$，反向边残量 $c_f(v,u)\leftarrow c_f(v,u)+\Delta$（正反向按走的方向定）；
+\item \key{循环}：回到第 2 步继续找下一条增广路。
+\end{enumerate}
+
+\key{缺陷}：若每次都经过权值为 1 的边（如容量 $10^6$ 的图中间夹一条容量 1 的边），增广次数可达流量级别，时间复杂度很高（伪多项式）。
+
+\section{四、Edmonds-Karp 算法}
+\key{改进}：Ford-Fulkerson 方法 + 用 \key{BFS}（广度优先）寻找增广路，每次找边数最少的增广路。
+
+\key{复杂度}：\complexity{$O(VE^2)$}（增广次数 $O(VE)$，每次 BFS $O(E)$），避免了 Ford-Fulkerson 的退化情况。
+
+\section{五、最小费用最大流}
+\key{问题}：每条边除容量外还有单位费用，求最大流的同时使总费用最小。
+
+\key{建模}：边上 $(c/b)$ 表示（容量/单位费用）。残留网络记录容量，费用网络记录单位费用（反向边费用取负）。
+
+\key{思路}：在残量网络中找\key{费用最小}的增广路（而非任意增广路）推流。因存在负费用边，需用 Bellman-Ford（或 SPFA）求最短（费用最低）路径，不能用 Dijkstra。
+
+\key{过程}：每次在费用网络中用 Bellman-Ford 找 $s\to t$ 最小费用路径，按瓶颈推流并更新残量（正向减、反向加，费用反向取负），直至无增广路达到最大流且费用最小。
+
+\section{六、最短路径 Bellman-Ford}
+\key{适用}：含负权边的单源最短路径（最小费用最大流的费用网络含负费用边）。
+
+\key{思想}：对所有边松弛 $V-1$ 轮，每轮尝试用每条边更新 $dist[v]=\min(dist[v],dist[u]+w(u,v))$。若第 $V$ 轮仍能松弛则存在负环。
+
+\key{复杂度}：$O(VE)$。
+
+\section{七、二分图匹配（匈牙利算法）}
+\key{提出}：匈牙利数学家 Edmonds 于 1965 年提出。
+\cheatimg[0.42\linewidth]{image-20261205181430302.jpg}
+
+\key{概念}：
+\begin{itemize}
+\item \key{匹配边/未匹配边}：已在匹配中的边 / 不在匹配中的边；
+\item \key{匹配点/未匹配点}：已被匹配的顶点 / 未匹配的顶点；
+\item \key{增广路径}：从未匹配点开始，按未匹配边、匹配边交替的模式找到一条以未匹配点结束的路径。
+\end{itemize}
+
+\key{核心操作}：将增广路径上的匹配边与未匹配边互换（已匹配边断开、未匹配边变匹配），匹配数加 1。不断寻找增广路径直至找不到，即得最大匹配。
+
+\key{算法步骤}：依次遍历左部每个顶点 $u\in L$，尝试为 $u$ 寻找匹配：
+\begin{enumerate}
+\item 清空本轮右部访问标记 visited（防本轮 DFS 绕死循环）；
+\item 枚举与 $u$ 相连的每个右部点 $v\in R$：
+\begin{itemize}
+\item 本轮已访问过 $v$ 则跳过，否则标记 visited$[v]$；
+\item \key{情况 A（直接配对）}：$v$ 未匹配，直接 $match[v]=u$，匹配数 $+1$，返回真；
+\item \key{情况 B（协商换伴）}：$v$ 已匹配给 $u'=match[v]$，递归 $dfs(u')$ 问 $u'$ 能否换邻居：能则把 $v$ 让给 $u$，否则试下一邻居；
+\end{itemize}
+\item 枚举完仍无法匹配则无增广路，永远跳过 $u$（已匹配成功的点不会变回未匹配）。
+\end{enumerate}
+
+\key{复杂度}：$O(VE)$（每左部点一次 DFS，每次 $O(E)$）。
+
+\end{multicols*}
+\end{document}

@@ -1,0 +1,200 @@
+\documentclass[8pt,landscape,a3paper]{extarticle}
+\usepackage[margin=6mm,top=8mm,bottom=6mm]{geometry}
+\usepackage{multicol}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{fontspec}
+\usepackage{xeCJK}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+\usepackage{tcolorbox}
+\usepackage{titlesec}
+\usepackage{listings}
+\usepackage{graphicx}
+\graphicspath{{imgs/}{../imgs/}}
+
+\setCJKmainfont{Songti SC}
+\setCJKsansfont{STHeiti}
+\setmainfont{Times New Roman}
+\setsansfont{Helvetica}
+\setmonofont{Menlo}
+
+\definecolor{seublue}{RGB}{0,51,102}
+\definecolor{seugold}{RGB}{180,140,0}
+\definecolor{lightblue}{RGB}{240,245,250}
+\definecolor{codegray}{RGB}{248,248,248}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\sffamily\bfseries 算法设计与分析 — \chaptertitle\ Cheat Sheet}
+\fancyhead[R]{\small\sffamily 东南大学计算机学院}
+\fancyfoot[C]{\small\sffamily 第 \thepage\ 页}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0pt}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0pt}
+\setlength{\columnsep}{4mm}
+\setlength{\columnseprule}{0.2pt}
+\setlength{\abovedisplayskip}{2pt}
+\setlength{\belowdisplayskip}{2pt}
+\setlength{\abovedisplayshortskip}{1pt}
+\setlength{\belowdisplayshortskip}{1pt}
+\setlist{nosep,leftmargin=*,topsep=0pt,partopsep=0pt,parsep=0pt,itemsep=0.5pt}
+
+\titleformat{\section}{\sffamily\bfseries\large\color{seublue}}{}{0pt}{}[\vspace{-2pt}\rule{\linewidth}{0.6pt}]
+\titlespacing*{\section}{0pt}{4pt}{2pt}
+\titleformat{\subsection}{\sffamily\bfseries\normalsize\color{seublue}}{}{0pt}{}
+\titlespacing*{\subsection}{0pt}{3pt}{1pt}
+\titleformat{\subsubsection}{\sffamily\bfseries\small\color{seublue}}{}{0pt}{}
+\titlespacing*{\subsubsection}{0pt}{2pt}{1pt}
+
+\newcommand{\key}[1]{\textbf{\color{seublue}#1}}
+\newcommand{\complexity}[1]{\textcolor{seugold}{\textbf{#1}}}
+\newcommand{\recurrence}[1]{\boxed{#1}}
+\newcommand{\cheatimg}[2][0.60\linewidth]{%
+  \par\smallskip\noindent\makebox[\linewidth][c]{\includegraphics[width=#1,height=22mm,keepaspectratio]{#2}}\par\smallskip
+}
+\newcommand{\cheatimgpair}[2]{%
+  \par\smallskip\noindent\makebox[\linewidth][c]{%
+    \includegraphics[width=0.47\linewidth,height=20mm,keepaspectratio]{#1}\hspace{2mm}%
+    \includegraphics[width=0.47\linewidth,height=20mm,keepaspectratio]{#2}%
+  }\par\smallskip
+}
+
+\lstdefinestyle{pseudo}{
+  basicstyle=\ttfamily\scriptsize,
+  backgroundcolor=\color{codegray},
+  frame=single,framerule=0.3pt,rulecolor=\color{seublue},
+  xleftmargin=2pt,xrightmargin=2pt,
+  aboveskip=2pt,belowskip=2pt,
+  breaklines=true,columns=fullflexible,
+  morekeywords={if,then,else,return,for,to,do,while,repeat,until,and,or,not}
+}
+
+\begin{document}
+\small
+\begin{multicols*}{4}
+
+\newcommand{\chaptertitle}{贪心算法}
+
+\section{一、贪心算法要素}
+\key{基本思想}：求解最优化问题包含一系列步骤，每步有一组选择，作出当前看来最好的选择，希望通过局部最优达到全局最优。贪心不一定总产生最优解，需严格证明。
+
+\key{产生最优解的两个条件}：
+\begin{enumerate}
+\item \key{最优子结构}：问题的最优解包含子问题的最优解；
+\item \key{贪心选择性}：全局最优解可通过局部最优（贪心）选择得到。
+\end{enumerate}
+
+\key{贪心选择性证明思路}：假定首选元素不是贪心选择所要的元素，证明将首元素替换成贪心选择所需元素依然得到最优解（交换论证）；再用数学归纳法证明每步均可通过贪心选择得到最优解。
+
+\key{与 DP 对比}：DP 需最优子结构 + 子问题重叠；贪心需最优子结构 + 贪心选择性。适用贪心时 DP 可能不适用，反之亦然。
+
+\section{二、活动选择问题}
+\key{问题}：$S=\{1..n\}$ 个活动共用同一资源，活动 $i$ 区间 $[s_i,f_i)$。活动 $i,j$ 相容当 $s_j\ge f_i$ 或 $s_i\ge f_j$。求最大相容集合。
+
+\key{贪心思想}：每次选择结束时间 $f_i$ 最小且与已选相容的活动。
+
+\key{算法}：按 $f_1\le f_2\le\cdots\le f_n$ 排序，$A=\{1\},j=1$；对 $i=2..n$，若 $s_i\ge f_j$ 则 $A\cup\{i\},j=i$。复杂度 $\Theta(n)+\Theta(n\log n)=\Theta(n\log n)$。
+
+\key{最优子结构}：设 $A$ 是含活动 1 的最优解，则 $A'=A-\{1\}$ 是 $S'=\{i\mid s_i\ge f_1\}$ 的最优解（否则用更大的 $B'$ 替换得更大解，矛盾）。
+
+\key{贪心选择性（交换论证）}：设最优解第一个活动为 $k$。若 $k\ne1$，因 $f_1\le f_k$ 且 $A$ 中活动相容（$f_k\le s_j$），可用活动 1 代替活动 $k$，不影响后续相容性，仍最优。归纳即可。
+
+\section{三、哈夫曼编码}
+\key{带权路径长度}：叶结点权值 $w_i$、到根路径长度 $l_i$，
+$$WPL=\sum_{i=1}^{n}w_i l_i$$
+WPL 最小的二叉树即 Huffman 树，权值越大的结点离根越近。
+
+\key{构造}：$n$ 棵单结点树组成森林 $F$，重复：选两棵根权值最小的树作为左右子树构造新树（根权值 = 两者之和），从 $F$ 删除这两棵并加入新树，直到只剩一棵。
+例：$\{7,5,2,4\}$：合并 $\{2\}\{4\}\to6$；合并 $\{5\}\{6\}\to11$；合并 $\{7\}\{11\}\to18$。小根堆实现 $O(n\log n)$。
+\cheatimgpair{image-20261125204122837.jpg}{image-20261125204712023.jpg}
+
+\key{编码}：左分支 0、右分支 1，根到叶路径即编码。所有字符在叶子上，任一编码都不是另一编码的前缀（前缀码），解码无歧义且平均码长最短。
+
+\key{示例}：1000 字符，a,b,c,d,e 概率 $0.12,0.40,0.15,0.08,0.25$。定长编码需 3 比特/字符共 3000 比特；Huffman 编码 a=1111,b=0,c=110,d=1110,e=10：
+$$B(T)=0.12{\times}4+0.08{\times}4+0.15{\times}3+0.25{\times}2+0.40{\times}1=2.15$$
+共 2150 比特。
+
+\key{最优子结构}：$x,y$ 是相邻叶结点，父结点 $z$ 频率 $f(z)=f(x)+f(y)$，则 $T'=T-\{x,y\}$ 是 $C'=C-\{x,y\}\cup\{z\}$ 的哈夫曼树（否则替换得更优，矛盾）。
+
+\key{贪心选择性}：频率最小的 $x,y$ 可成为编码最长的相邻叶。证明：若最长的是 $a,b$（$f(a)\ge f(x),f(b)\ge f(y)$），交换后
+$$B(T')=B(T)+(f_x-f_a)(L_a-L_x)+(f_y-f_b)(L_b-L_y)\le B(T)$$
+优先选频率最小者结果不变坏。
+
+\section{四、并查集}
+\key{应用}：互不相交集合（等价类）的合并与查找。
+
+\key{操作}：初始化 UFSets$(s)$ 每个元素自成一集合；Union$(R_1,R_2)$ 合并；Find$(x)$ 查找所属集合（返回根）。
+
+\key{树表示}：父指针数组，根存负数（绝对值为结点数）。Find 时间 = 结点到根路径长度。
+
+\key{按秩合并}：将秩（深度）更小的树作为秩更大的树的根的子树，使查找更优。
+\cheatimg[0.65\linewidth]{image-20261126193152143-5866071.jpg}
+
+\key{路径压缩}：Find 过程中将路径上所有结点直接连到根。
+\begin{lstlisting}[style=pseudo]
+find(x):
+  if parent[x] != x:
+    parent[x] = find(parent[x])
+  return parent[x]
+\end{lstlisting}
+按秩合并 + 路径压缩，操作平均代价近 $O(\alpha(n))$。
+
+\section{五、最小生成树（Kruskal）}
+\key{生成树}：边加权无向连通图 $G=(V,E)$，生成树 $S=(V,T),T\subseteq E$，权值 $W(T)=\sum_{(u,v)\in T}W(u,v)$。最小生成树是 $W(T)$ 最小的生成树。
+
+\key{Kruskal}：初始所有顶点自成一集合；选权值最小的边 $e_{\min}$，若两端点属不同集合则用 $e_{\min}$ 连接成同一集合，否则舍弃；重复直到所有顶点同集合。用并查集加速连通性判断。
+
+\key{复杂度}：边排序 $O(E\log E)$，并查集操作 $O(E\alpha(V))$，合计约 $O(E\log E)$。
+\cheatimg[0.62\linewidth]{image-20261125205616171.jpg}
+
+\key{最优子结构}：$T$ 含子树 $T_1,T_2$ 分别是 $G_1,G_2$ 的生成树，则它们必为各自最小生成树（否则替换得更小 $W(T)$，矛盾）。
+
+\key{贪心选择性}：边 $(u,v)$ 是当前权值最小且两端点分属不同集合 $A,B$ 的边，则必存在含 $(u,v)$ 的最小生成树。证明：设最小生成树 $T$ 经 $(x,y)$ 连接 $A,B$，$W(u,v)\le W(x,y)$，用 $(u,v)$ 替换 $(x,y)$ 得 $W(T')\le W(T)$。
+
+\section{六、单源最短路径（Dijkstra）}
+\key{问题}：带权图（每边权值 $\ge0$），给定源点 $v$，求 $v$ 到其它顶点的最短路径。
+
+\key{算法}：初始 $S=\{v_0\}$，$dist[v_0]=0$，$dist[i]=Edge[v_0][i]$；每轮找 $u\in S,v\notin S$ 使 $dist[u]+Edge[u][v]$ 最小，将 $v$ 加入 $S$ 并更新 $dist[v]$；重复直到所有顶点加入 $S$。
+
+\key{记录路径}：维护前驱 $p[i]$，反向读取得路径。例：$p[4]=3,p[3]=2,p[2]=0$，则 0 到 4 最短路径为 $(0,3,2,4)$。
+
+\key{最优子结构}：$P(s,d)$ 是 $s$ 到 $d$ 最短路径，则其上子路径 $P(u,v)$ 是 $u$ 到 $v$ 最短路径（否则替换得更短 $P(s,d)$，矛盾）。
+
+\key{贪心选择性}：$A$ 为已确定最短路径点集，$B$ 为未确定点集。若 $W(P)+W(u,v)$ 对任意 $u\in A,v\in B$ 最小，则 $P+\{(u,v)\}$ 是 $s$ 到 $v$ 的最短路径。
+
+\section{七、经典习题（含贪心正确性证明）}
+\subsection{（1）部分背包}
+\key{做法}：物品可部分装入，按单位重量价值 $P_i/W_i$ 从大到小排序，依次尽量装满，最后一件可切分。
+
+\key{正确性（交换论证）}：设贪心首先装满单位价值最高的物品 $g$。任取一最优解，若其中某低单位价值物品 $j$ 占了重量 $w$ 而 $g$ 未装满，则从 $j$ 中取出重量 $\delta$ 换成等重的 $g$（$g$ 尚有富余或可切分）。替换后总重量不变，价值改变 $\delta(P_g/W_g-P_j/W_j)\ge0$，不更差。反复交换可使最优解与贪心一致，故贪心最优。
+
+\subsection{（2）海岸基站}
+\key{做法}：船 $(x_i,y_i)$（$y_i\le d$）对应 $x$ 轴可放基站的区间 $I_i=[x_i-\sqrt{d^2-y_i^2},\,x_i+\sqrt{d^2-y_i^2}]$，问题化为「用最少的点覆盖所有区间」。按区间右端点升序，每次在最早右端点处放基站，覆盖所有含该点的区间，删去已覆盖区间重复。
+
+\key{正确性（交换论证）}：设贪心首个基站放在最早右端点 $r$（属于区间 $I$）。任取最优解，其中必有某点 $p\in I$ 覆盖 $I$，且 $p\le r$（$r$ 是 $I$ 的右端点）。把 $p$ 移到 $r$：凡被 $p$ 覆盖的区间，其右端点 $\ge r$（因 $r$ 最早）且左端点 $\le p\le r$，故仍被 $r$ 覆盖。移动后覆盖集合不减少、点数不变，仍最优。对剩余区间归纳即得贪心最优。
+
+\subsection{（3）生产储存}
+\key{做法}：每月生产成本 $c_i$、储存成本 1、供应量 $y_i$。第 $i$ 月的需求由之前「生产成本 $+$ 储存月数」即 $c_j+(i-j)$ 最小的月份 $j$ 生产。例 $c=(2,5,3),y=(2,4,5)$：第 1 月产 6（供第 1、2 月），第 3 月产 5，总成本 $4+12+15=31$。
+
+\key{正确性（交换论证）}：第 $i$ 月单位产品若由月份 $j$ 供应，实际成本为 $c_j+(i-j)$（生产 + 储存 $i-j$ 个月）。设最优解中第 $i$ 月某单位由非最便宜月份 $j'$ 供应，而 $j$ 更便宜（$c_j+(i-j)<c_{j'}+(i-j')$）。把该单位改由 $j$ 生产，成本下降且不违反任何约束（仓库容量无限、可储存）。逐单位替换至全由最便宜月份供应，总成本不增，故贪心最优。
+
+\subsection{（4）黑白点配对}
+\key{做法}：直线 $2n$ 个点 $n$ 白 $n$ 黑，相邻距离 1，白黑配对使连线总长最小。将白点、黑点各按位置排序，第 $i$ 个白点配第 $i$ 个黑点。
+
+\key{正确性（交换论证）}：只需证不存在交叉配对更优。设白点 $w_1<w_2$、黑点 $b_1<b_2$。交叉配对 $(w_1,b_2),(w_2,b_1)$ 的长度 $|w_1-b_2|+|w_2-b_1|$ 与顺序配对 $|w_1-b_1|+|w_2-b_2|$ 比较：无论四点相对位置如何，顺序配对总长 $\le$ 交叉配对总长（绝对值不等式 / 排序不等式，同向配对和最小）。故消除一切交叉不增总长，顺序配对最优。
+
+\subsection{（5）作业调度（单位时间 + 截止收益）}
+\key{做法}：作业 $i$ 截止 $d_i$、收益 $p_i$、耗时 1。按 $p_i$ 从大到小排序，依次把作业安排到不超过 $d_i$ 的最晚空闲时间槽，找不到则放弃。可用并查集加速找空槽。
+
+\key{正确性（交换论证）}：按收益降序处理，设当前作业 $j$（收益 $p_j$）。若某最优解未选 $j$ 但选了某收益更低的作业 $k$（$p_k\le p_j$），且 $j$ 能被排入（存在不超 $d_j$ 的空槽），则用 $j$ 替换 $k$：把 $j$ 放到 $k$ 的时间槽（该槽 $\le d_k$，需验证 $\le d_j$，若不满足则用空槽），收益不减少。若最优解已选 $j$ 但排在较早槽，把它移到最晚空槽不影响其它作业。归纳可得与贪心一致的最优解，故贪心最优。
+
+\subsection{（6）硬币找零}
+\key{做法}：面值 25,10,5,1 美分，凑 3.33 美元。每次取不超过剩余金额的最大面值：$333=25{\times}13+5+1{\times}3$，共 17 枚（25 美分 13 枚、5 美分 1 枚、1 美分 3 枚）。
+
+\key{正确性（交换论证）}：美国币制满足「大额可由小额凑出时，用大额不更差」。设最优解中某处用了可由一枚大面值替代的小面值组合（如两枚 10 美分 + 一枚 5 美分 = 25 美分，或五枚 1 美分 = 5 美分），则替换后枚数减少，矛盾。具体地：任何 $\ge25$ 的部分用 25 美分不劣于用 10/5/1 凑；$\ge10$ 用 10 美分不劣于 5/1；$\ge5$ 用 5 美分不劣于 1。故每次取最大可行面值最优。（注：此性质依赖特定币制，一般币制贪心未必最优。）
+
+\end{multicols*}
+\end{document}
