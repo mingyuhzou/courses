@@ -1,0 +1,85 @@
+{
+  "python": "3.9.6",
+  "sqlite": "3.43.2",
+  "os": "macOS-15.1-arm64-arm-64bit",
+  "seed": 265149,
+  "snapshots": 64,
+  "edges": 53562,
+  "versions": 420,
+  "query_snapshots": [
+    1,
+    7,
+    13,
+    19,
+    25,
+    31,
+    37,
+    43,
+    49,
+    55,
+    61
+  ],
+  "result_counts": [
+    36
+  ],
+  "groups": {
+    "A": {
+      "insert_and_commit_ms": 29.251,
+      "file_bytes": 835584,
+      "query_plan": [
+        "CO-ROUTINE reach",
+        "SETUP",
+        "SCAN CONSTANT ROW",
+        "RECURSIVE STEP",
+        "SCAN r",
+        "SCAN d",
+        "SCAN r",
+        "SEARCH v USING INTEGER PRIMARY KEY (rowid=?)",
+        "SEARCH a USING INTEGER PRIMARY KEY (rowid=?)",
+        "USE TEMP B-TREE FOR ORDER BY"
+      ],
+      "samples": 55,
+      "median_ms": 291.662,
+      "p95_ms": 315.256
+    },
+    "B": {
+      "insert_and_commit_ms": 43.719,
+      "file_bytes": 1716224,
+      "query_plan": [
+        "CO-ROUTINE reach",
+        "SETUP",
+        "SCAN CONSTANT ROW",
+        "RECURSIVE STEP",
+        "SCAN r",
+        "SEARCH d USING COVERING INDEX ix_edge_snapshot_parent_child (snapshot=? AND parent=?)",
+        "SCAN r",
+        "SEARCH v USING INTEGER PRIMARY KEY (rowid=?)",
+        "SEARCH a USING INTEGER PRIMARY KEY (rowid=?)",
+        "USE TEMP B-TREE FOR ORDER BY"
+      ],
+      "samples": 55,
+      "median_ms": 0.343,
+      "p95_ms": 1.135
+    },
+    "C": {
+      "insert_and_commit_ms": 31.171,
+      "file_bytes": 835584,
+      "query_plan": [
+        "CO-ROUTINE reach",
+        "SETUP",
+        "SCAN CONSTANT ROW",
+        "RECURSIVE STEP",
+        "SCAN r",
+        "BLOOM FILTER ON d (snapshot=? AND parent=?)",
+        "SEARCH d USING AUTOMATIC PARTIAL COVERING INDEX (snapshot=? AND parent=?)",
+        "SCAN r",
+        "SEARCH v USING INTEGER PRIMARY KEY (rowid=?)",
+        "SEARCH a USING INTEGER PRIMARY KEY (rowid=?)",
+        "USE TEMP B-TREE FOR ORDER BY"
+      ],
+      "samples": 55,
+      "median_ms": 1.079,
+      "p95_ms": 1.295
+    }
+  }
+}
