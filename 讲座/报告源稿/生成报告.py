@@ -35,6 +35,24 @@ def paragraph(parent, text, style="Normal"):
     return p
 
 
+def content_box(body):
+    table = node(body, "tbl")
+    props = node(table, "tblPr")
+    node(props, "tblW", w=9906, type="dxa")
+    node(props, "jc", val="center")
+    borders = node(props, "tblBorders")
+    for side in ("top", "left", "bottom", "right"):
+        node(borders, side, val="single", sz=4, color="000000")
+    node(props, "tblLayout", type="fixed")
+    padding = node(props, "tblCellMar")
+    for side, width in (("top", 120), ("left", 180), ("bottom", 120), ("right", 180)):
+        node(padding, side, w=width, type="dxa")
+    node(node(table, "tblGrid"), "gridCol", w=9906)
+    cell = node(node(table, "tr"), "tc")
+    node(node(cell, "tcPr"), "tcW", w=9906, type="dxa")
+    return cell
+
+
 def styles_xml():
     styles = ET.Element(f"{{{W}}}styles")
     defaults = node(styles, "docDefaults")
@@ -43,52 +61,60 @@ def styles_xml():
          eastAsia="宋体", cs="Times New Roman")
     node(rprops, "sz", val=24)
     node(rprops, "lang", val="en-US")
-    for name in ("Normal", "Title", "Heading1", "Heading2", "Metadata", "Reference"):
+    for name in ("Normal", "Title", "Identity", "Heading1", "Heading2", "Metadata", "Reference"):
         style = node(styles, "style", type="paragraph", styleId=name)
         node(style, "name", val=name)
         if name != "Normal":
             node(style, "basedOn", val="Normal")
         pp = node(style, "pPr")
-        node(pp, "widowControl")
-        node(pp, "spacing", after=120, line=360, lineRule="auto")
-        if name == "Normal":
-            node(pp, "jc", val="both")
-            node(pp, "ind", firstLine=360)
-        else:
-            node(pp, "ind", firstLine=0)
-            node(pp, "jc", val="center" if name == "Title" else "left")
-        if name in ("Title", "Heading1", "Heading2"):
+        heading = name in ("Title", "Heading1", "Heading2")
+        if heading:
             node(pp, "keepNext")
             node(pp, "keepLines")
-            node(pp, "spacing", before=180, after=120, line=300, lineRule="auto")
-            rp = node(style, "rPr")
+        node(pp, "widowControl")
+        line = {"Title": 420, "Reference": 240, "Metadata": 290}.get(name, 320)
+        node(pp, "spacing", after=40 if name in ("Metadata", "Reference") else 80,
+             line=line, lineRule="exact")
+        node(pp, "ind", firstLine=480 if name == "Normal" else 0)
+        node(pp, "jc", val={"Normal": "both", "Title": "center", "Identity": "center"}.get(name, "left"))
+        rp = node(style, "rPr")
+        if heading:
             node(rp, "b")
-            node(rp, "sz", val=28 if name == "Title" else 24)
-        if name in ("Metadata", "Reference"):
-            node(pp, "spacing", after=60, line=240, lineRule="auto")
-        if name == "Reference":
-            node(node(style, "rPr"), "sz", val=20)
+        node(rp, "sz", val={"Title": 32, "Identity": 21, "Reference": 20}.get(name, 24))
     return ET.tostring(styles, encoding="utf-8", xml_declaration=True)
 
 
-def render(source):
-    text = source.read_text(encoding="utf-8")
-    document = ET.Element(f"{{{W}}}document")
-    body = node(document, "body")
+def append_report(body, text, new_page=False):
+    blocks = re.split(r"\n\s*\n", text.strip())
+    title = paragraph(body, blocks[0][2:], "Title")
+    if new_page:
+        node(title.find(f"{{{W}}}pPr"), "pageBreakBefore")
+    identity = "       ".join(blocks[1:4])
+    paragraph(body, identity, "Identity")
     in_references = False
-    for block in re.split(r"\n\s*\n", text.strip()):
+    for block in blocks[4:]:
         block = " ".join(block.splitlines())
-        if block.startswith("# "):
-            paragraph(body, block[2:], "Title")
-        elif block.startswith("## "):
-            in_references = block[3:].startswith("References")
-            paragraph(body, block[3:], "Heading1")
+        if block.startswith(("## A.", "## B.")):
+            heading = paragraph(body, block[3:], "Heading1")
+            if block.startswith("## B."):
+                node(heading.find(f"{{{W}}}pPr"), "pageBreakBefore")
+            cell = content_box(body)
+            item = 0
+        elif block.startswith("## References"):
+            in_references = True
+            paragraph(cell, block[3:], "Heading2")
         elif block.startswith("### "):
-            paragraph(body, block[4:], "Heading2")
-        elif re.match(r"^(Name:|Student ID:|Major:|Report Time:|Report Location:|Report Title:|Reporter:)", block):
-            paragraph(body, block, "Metadata")
+            prefix = "5. " if block == "### Report Content" else ""
+            paragraph(cell, prefix + block[4:], "Heading2")
+        elif block.startswith(("Report Time:", "Report Location:", "Report Title:", "Reporter:")):
+            item += 1
+            paragraph(cell, f"{item}. {block}", "Metadata")
         else:
-            paragraph(body, block, "Reference" if in_references else "Normal")
+            paragraph(cell, block, "Reference" if in_references else "Normal")
+
+
+def save_document(document, destination, cover=False):
+    body = document.find(f"{{{W}}}body")
     section = node(body, "sectPr")
     footer_ref = node(section, "footerReference", type="default")
     footer_ref.set(
@@ -96,8 +122,11 @@ def render(source):
         "rIdFooter",
     )
     node(section, "pgSz", w=11906, h=16838)
-    node(section, "pgMar", top=1440, right=1440, bottom=1440, left=1440,
-         header=720, footer=720, gutter=0)
+    node(section, "pgMar", top=900, right=1000, bottom=1000, left=1000,
+         header=480, footer=480, gutter=0)
+    if cover:
+        node(section, "pgNumType", start=0)
+        node(section, "titlePg")
     footer = ET.Element(f"{{{W}}}ftr")
     p = paragraph(footer, "", "Metadata")
     node(p.find(f"{{{W}}}pPr"), "jc", val="center")
@@ -120,7 +149,6 @@ def render(source):
 <Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/>
 <Override PartName="/word/footer1.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.footer+xml"/>
 </Types>"""
-    destination = OUTPUT / (source.stem + ".docx")
     with zipfile.ZipFile(destination, "w", zipfile.ZIP_DEFLATED) as package:
         for name, data in {
             "[Content_Types].xml": content_types,
@@ -135,19 +163,27 @@ def render(source):
         assert package.testzip() is None
         for name in package.namelist():
             ET.fromstring(package.read(name))
-        paragraphs = [
+        return [
             "".join(p.itertext())
             for p in ET.fromstring(package.read("word/document.xml")).findall(f".//{{{W}}}p")
         ]
+
+
+def render(source):
+    text = source.read_text(encoding="utf-8")
+    document = ET.Element(f"{{{W}}}document")
+    body = node(document, "body")
+    append_report(body, text)
+    node(body, "p")
+    destination = OUTPUT / (source.stem + ".docx")
+    paragraphs = save_document(document, destination)
     # The student's name is Chinese; all other report content stays English.
     assert not re.search(
         r"[\u4e00-\u9fff]",
-        "\n".join(p for p in paragraphs if p != "Name: 周明宇"),
+        "\n".join(paragraphs).replace("Name: 周明宇", ""),
     )
     assert paragraphs[0] == f"Report No. {source.name[:2]}"
-    assert "Name: 周明宇" in paragraphs
-    assert "Student ID: 265149" in paragraphs
-    assert "Major: Computer Technology" in paragraphs
+    assert paragraphs[1].split() == "Name: 周明宇 Student ID: 265149 Major: Computer Technology".split()
     main = text.split("### Report Content", 1)[1].split("## B.", 1)[0]
     reflection = text.split("### 1. Report Gain", 1)[1].split("## References", 1)[0]
     reflection = re.sub(r"^### .*$", "", reflection, flags=re.M)

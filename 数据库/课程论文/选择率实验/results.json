@@ -1,0 +1,464 @@
+{
+ "sqlite_version": "3.43.2",
+ "python": "3.9.6",
+ "machine": "macOS-15.1-arm64-arm-64bit",
+ "processor": "arm64",
+ "rows": 400000,
+ "pad_bytes": 120,
+ "db_pages": 14532,
+ "repeats": 9,
+ "runs": [
+  {
+   "analyzed": false,
+   "points": [
+    {
+     "selectivity": 0.0001,
+     "bound": 40,
+     "full_scan": {
+      "median_ms": 6.616999999999984,
+      "plan": "SCAN t"
+     },
+     "index_scan": {
+      "median_ms": 0.03525000000004219,
+      "plan": "SEARCH t USING INDEX t_k (k<?)"
+     },
+     "optimizer": {
+      "median_ms": 0.03525000000004219,
+      "plan": "SEARCH t USING INDEX t_k (k<?)"
+     },
+     "rows": 37
+    },
+    {
+     "selectivity": 0.0003,
+     "bound": 119,
+     "full_scan": {
+      "median_ms": 6.584915999999996,
+      "plan": "SCAN t"
+     },
+     "index_scan": {
+      "median_ms": 0.09241699999995578,
+      "plan": "SEARCH t USING INDEX t_k (k<?)"
+     },
+     "optimizer": {
+      "median_ms": 0.08454199999996526,
+      "plan": "SEARCH t USING INDEX t_k (k<?)"
+     },
+     "rows": 117
+    },
+    {
+     "selectivity": 0.001,
+     "bound": 400,
+     "full_scan": {
+      "median_ms": 6.630333000000044,
+      "plan": "SCAN t"
+     },
+     "index_scan": {
+      "median_ms": 0.25387500000007,
+      "plan": "SEARCH t USING INDEX t_k (k<?)"
+     },
+     "optimizer": {
+      "median_ms": 0.2555839999999199,
+      "plan": "SEARCH t USING INDEX t_k (k<?)"
+     },
+     "rows": 427
+    },
+    {
+     "selectivity": 0.003,
+     "bound": 1200,
+     "full_scan": {
+      "median_ms": 6.5275830000000035,
+      "plan": "SCAN t"
+     },
+     "index_scan": {
+      "median_ms": 0.5812500000000886,
+      "plan": "SEARCH t USING INDEX t_k (k<?)"
+     },
+     "optimizer": {
+      "median_ms": 0.5765410000000415,
+      "plan": "SEARCH t USING INDEX t_k (k<?)"
+     },
+     "rows": 1224
+    },
+    {
+     "selectivity": 0.01,
+     "bound": 4000,
+     "full_scan": {
+      "median_ms": 6.727750000000032,
+      "plan": "SCAN t"
+     },
+     "index_scan": {
+      "median_ms": 1.6205840000000915,
+      "plan": "SEARCH t USING INDEX t_k (k<?)"
+     },
+     "optimizer": {
+      "median_ms": 1.5879169999999387,
+      "plan": "SEARCH t USING INDEX t_k (k<?)"
+     },
+     "rows": 4016
+    },
+    {
+     "selectivity": 0.02,
+     "bound": 8000,
+     "full_scan": {
+      "median_ms": 6.913249999999982,
+      "plan": "SCAN t"
+     },
+     "index_scan": {
+      "median_ms": 3.252790999999977,
+      "plan": "SEARCH t USING INDEX t_k (k<?)"
+     },
+     "optimizer": {
+      "median_ms": 3.079582999999997,
+      "plan": "SEARCH t USING INDEX t_k (k<?)"
+     },
+     "rows": 8044
+    },
+    {
+     "selectivity": 0.05,
+     "bound": 20000,
+     "full_scan": {
+      "median_ms": 8.043624999999999,
+      "plan": "SCAN t"
+     },
+     "index_scan": {
+      "median_ms": 9.511374999999989,
+      "plan": "SEARCH t USING INDEX t_k (k<?)"
+     },
+     "optimizer": {
+      "median_ms": 8.642666999999937,
+      "plan": "SEARCH t USING INDEX t_k (k<?)"
+     },
+     "rows": 20034
+    },
+    {
+     "selectivity": 0.1,
+     "bound": 40000,
+     "full_scan": {
+      "median_ms": 8.62974999999988,
+      "plan": "SCAN t"
+     },
+     "index_scan": {
+      "median_ms": 28.60266700000014,
+      "plan": "SEARCH t USING INDEX t_k (k<?)"
+     },
+     "optimizer": {
+      "median_ms": 21.669624999999915,
+      "plan": "SEARCH t USING INDEX t_k (k<?)"
+     },
+     "rows": 40048
+    },
+    {
+     "selectivity": 0.2,
+     "bound": 80000,
+     "full_scan": {
+      "median_ms": 12.630375000000083,
+      "plan": "SCAN t"
+     },
+     "index_scan": {
+      "median_ms": 44.01795899999961,
+      "plan": "SEARCH t USING INDEX t_k (k<?)"
+     },
+     "optimizer": {
+      "median_ms": 44.714874999999935,
+      "plan": "SEARCH t USING INDEX t_k (k<?)"
+     },
+     "rows": 80158
+    },
+    {
+     "selectivity": 0.35,
+     "bound": 140000,
+     "full_scan": {
+      "median_ms": 16.87920899999984,
+      "plan": "SCAN t"
+     },
+     "index_scan": {
+      "median_ms": 83.00379199999996,
+      "plan": "SEARCH t USING INDEX t_k (k<?)"
+     },
+     "optimizer": {
+      "median_ms": 76.1712500000007,
+      "plan": "SEARCH t USING INDEX t_k (k<?)"
+     },
+     "rows": 140206
+    },
+    {
+     "selectivity": 0.5,
+     "bound": 200000,
+     "full_scan": {
+      "median_ms": 20.545708000000218,
+      "plan": "SCAN t"
+     },
+     "index_scan": {
+      "median_ms": 106.29154200000013,
+      "plan": "SEARCH t USING INDEX t_k (k<?)"
+     },
+     "optimizer": {
+      "median_ms": 106.74137500000036,
+      "plan": "SEARCH t USING INDEX t_k (k<?)"
+     },
+     "rows": 200210
+    },
+    {
+     "selectivity": 0.75,
+     "bound": 300000,
+     "full_scan": {
+      "median_ms": 22.3588329999993,
+      "plan": "SCAN t"
+     },
+     "index_scan": {
+      "median_ms": 165.60737500000045,
+      "plan": "SEARCH t USING INDEX t_k (k<?)"
+     },
+     "optimizer": {
+      "median_ms": 173.66037500000076,
+      "plan": "SEARCH t USING INDEX t_k (k<?)"
+     },
+     "rows": 300084
+    },
+    {
+     "selectivity": 1.0,
+     "bound": 400000,
+     "full_scan": {
+      "median_ms": 25.511416999998815,
+      "plan": "SCAN t"
+     },
+     "index_scan": {
+      "median_ms": 224.22758299999936,
+      "plan": "SEARCH t USING INDEX t_k (k<?)"
+     },
+     "optimizer": {
+      "median_ms": 216.52004199999908,
+      "plan": "SEARCH t USING INDEX t_k (k<?)"
+     },
+     "rows": 400000
+    }
+   ]
+  },
+  {
+   "analyzed": true,
+   "points": [
+    {
+     "selectivity": 0.0001,
+     "bound": 40,
+     "full_scan": {
+      "median_ms": 7.133167000000995,
+      "plan": "SCAN t"
+     },
+     "index_scan": {
+      "median_ms": 0.03529199999974253,
+      "plan": "SEARCH t USING INDEX t_k (k<?)"
+     },
+     "optimizer": {
+      "median_ms": 0.03562500000064972,
+      "plan": "SEARCH t USING INDEX t_k (k<?)"
+     },
+     "rows": 37
+    },
+    {
+     "selectivity": 0.0003,
+     "bound": 119,
+     "full_scan": {
+      "median_ms": 6.922624999999627,
+      "plan": "SCAN t"
+     },
+     "index_scan": {
+      "median_ms": 0.09000000000014552,
+      "plan": "SEARCH t USING INDEX t_k (k<?)"
+     },
+     "optimizer": {
+      "median_ms": 0.08783300000025918,
+      "plan": "SEARCH t USING INDEX t_k (k<?)"
+     },
+     "rows": 117
+    },
+    {
+     "selectivity": 0.001,
+     "bound": 400,
+     "full_scan": {
+      "median_ms": 6.882958000000272,
+      "plan": "SCAN t"
+     },
+     "index_scan": {
+      "median_ms": 0.26166600000010476,
+      "plan": "SEARCH t USING INDEX t_k (k<?)"
+     },
+     "optimizer": {
+      "median_ms": 0.26370900000038944,
+      "plan": "SEARCH t USING INDEX t_k (k<?)"
+     },
+     "rows": 427
+    },
+    {
+     "selectivity": 0.003,
+     "bound": 1200,
+     "full_scan": {
+      "median_ms": 6.818667000001,
+      "plan": "SCAN t"
+     },
+     "index_scan": {
+      "median_ms": 0.6160000000008381,
+      "plan": "SEARCH t USING INDEX t_k (k<?)"
+     },
+     "optimizer": {
+      "median_ms": 0.6052500000013339,
+      "plan": "SEARCH t USING INDEX t_k (k<?)"
+     },
+     "rows": 1224
+    },
+    {
+     "selectivity": 0.01,
+     "bound": 4000,
+     "full_scan": {
+      "median_ms": 7.159833999999421,
+      "plan": "SCAN t"
+     },
+     "index_scan": {
+      "median_ms": 1.8094170000004794,
+      "plan": "SEARCH t USING INDEX t_k (k<?)"
+     },
+     "optimizer": {
+      "median_ms": 1.8029580000025192,
+      "plan": "SEARCH t USING INDEX t_k (k<?)"
+     },
+     "rows": 4016
+    },
+    {
+     "selectivity": 0.02,
+     "bound": 8000,
+     "full_scan": {
+      "median_ms": 7.6884590000005915,
+      "plan": "SCAN t"
+     },
+     "index_scan": {
+      "median_ms": 3.562417000001261,
+      "plan": "SEARCH t USING INDEX t_k (k<?)"
+     },
+     "optimizer": {
+      "median_ms": 3.557499999999436,
+      "plan": "SEARCH t USING INDEX t_k (k<?)"
+     },
+     "rows": 8044
+    },
+    {
+     "selectivity": 0.05,
+     "bound": 20000,
+     "full_scan": {
+      "median_ms": 8.179208999997911,
+      "plan": "SCAN t"
+     },
+     "index_scan": {
+      "median_ms": 9.748333000000997,
+      "plan": "SEARCH t USING INDEX t_k (k<?)"
+     },
+     "optimizer": {
+      "median_ms": 9.521499999998184,
+      "plan": "SEARCH t USING INDEX t_k (k<?)"
+     },
+     "rows": 20034
+    },
+    {
+     "selectivity": 0.1,
+     "bound": 40000,
+     "full_scan": {
+      "median_ms": 9.26983300000117,
+      "plan": "SCAN t"
+     },
+     "index_scan": {
+      "median_ms": 19.423917000001012,
+      "plan": "SEARCH t USING INDEX t_k (k<?)"
+     },
+     "optimizer": {
+      "median_ms": 19.071917000001548,
+      "plan": "SEARCH t USING INDEX t_k (k<?)"
+     },
+     "rows": 40048
+    },
+    {
+     "selectivity": 0.2,
+     "bound": 80000,
+     "full_scan": {
+      "median_ms": 11.939749999999805,
+      "plan": "SCAN t"
+     },
+     "index_scan": {
+      "median_ms": 41.94774999999851,
+      "plan": "SEARCH t USING INDEX t_k (k<?)"
+     },
+     "optimizer": {
+      "median_ms": 42.84487499999656,
+      "plan": "SEARCH t USING INDEX t_k (k<?)"
+     },
+     "rows": 80158
+    },
+    {
+     "selectivity": 0.35,
+     "bound": 140000,
+     "full_scan": {
+      "median_ms": 16.245000000001397,
+      "plan": "SCAN t"
+     },
+     "index_scan": {
+      "median_ms": 71.6015419999998,
+      "plan": "SEARCH t USING INDEX t_k (k<?)"
+     },
+     "optimizer": {
+      "median_ms": 74.417375000003,
+      "plan": "SEARCH t USING INDEX t_k (k<?)"
+     },
+     "rows": 140206
+    },
+    {
+     "selectivity": 0.5,
+     "bound": 200000,
+     "full_scan": {
+      "median_ms": 20.6267089999983,
+      "plan": "SCAN t"
+     },
+     "index_scan": {
+      "median_ms": 103.15312499999862,
+      "plan": "SEARCH t USING INDEX t_k (k<?)"
+     },
+     "optimizer": {
+      "median_ms": 104.72649999999817,
+      "plan": "SEARCH t USING INDEX t_k (k<?)"
+     },
+     "rows": 200210
+    },
+    {
+     "selectivity": 0.75,
+     "bound": 300000,
+     "full_scan": {
+      "median_ms": 24.722874999998368,
+      "plan": "SCAN t"
+     },
+     "index_scan": {
+      "median_ms": 156.48695799999857,
+      "plan": "SEARCH t USING INDEX t_k (k<?)"
+     },
+     "optimizer": {
+      "median_ms": 157.4194999999996,
+      "plan": "SEARCH t USING INDEX t_k (k<?)"
+     },
+     "rows": 300084
+    },
+    {
+     "selectivity": 1.0,
+     "bound": 400000,
+     "full_scan": {
+      "median_ms": 28.320415999999682,
+      "plan": "SCAN t"
+     },
+     "index_scan": {
+      "median_ms": 211.20574999999775,
+      "plan": "SEARCH t USING INDEX t_k (k<?)"
+     },
+     "optimizer": {
+      "median_ms": 218.4881249999968,
+      "plan": "SEARCH t USING INDEX t_k (k<?)"
+     },
+     "rows": 400000
+    }
+   ]
+  }
+ ]
+}
